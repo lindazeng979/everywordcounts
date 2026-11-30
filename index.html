@@ -3,229 +3,152 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LinguaPreserve · probability-driven language documentation</title>
-<meta name="description" content="Document a language one question at a time. A Bayesian model picks the question that teaches it the most, and shows what stories, questions and AI-generated text really add. A CS109 Challenge project.">
+<title>LinguaPreserve: probability-guided language documentation</title>
+<meta name="description" content="Given limited access to speakers, how can probability help us recover the most authentic linguistic knowledge? An interviewer that chooses each question by expected information gain, with the research behind it.">
 <meta property="og:title" content="LinguaPreserve">
-<meta property="og:description" content="Probability-driven language documentation: interviewing, storytelling, and a synthetic-data pilot.">
-<meta name="theme-color" content="#f5efe3">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5d46'/%3E%3Cpath d='M9 22c0-8 6-13 14-13-1 8-6 13-14 13z' fill='%23f5efe3'/%3E%3Cpath d='M9 22l8-7' stroke='%23b5532a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:description" content="Probability-guided language documentation: guided interviews, storytelling, and what synthetic data is really worth.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f2747'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23e4572e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-
-<header class="sitebar">
-  <div class="wrap">
-    <a class="brand" href="#document" aria-label="LinguaPreserve home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2f5d46"/><path d="M9 22c0-8 6-13 14-13-1 8-6 13-14 13z" fill="#f5efe3"/><path d="M9 22l8-7" stroke="#b5532a" stroke-width="2" stroke-linecap="round"/></svg>
-      LinguaPreserve
-    </a>
-    <span class="spacer"></span>
-    <span class="meta">CS109 Challenge · Stanford · 2026</span>
-    <a class="gh" id="repoLink" href="#about" hidden><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Code</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="mark" href="#explore"><span class="dot" aria-hidden="true"></span>LinguaPreserve</a>
+    <nav aria-label="Sections">
+      <a href="#explore" data-nav="explore">Explore languages</a>
+      <a href="#document" data-nav="document">Document a language</a>
+      <a href="#research" data-nav="research">Research</a>
+      <a href="#methodology" data-nav="methodology">Methodology</a>
+    </nav>
   </div>
 </header>
 
-<div class="space">
-  <div class="wrap">
-    <div class="space-title">
-      <div class="path"><span>cs109 /</span> linguapreserve</div>
-      <span class="pill"><span class="dot"></span>Running · in your browser</span>
-    </div>
-    <div class="tags">
-      <span class="tag">Bayesian inference</span><span class="tag">Beta distribution</span><span class="tag">Information gain</span><span class="tag">Good–Turing</span><span class="tag">KL divergence</span><span class="tag t2">6 languages · 47 in the experiments</span>
-    </div>
-    <nav class="tabs" role="tablist" aria-label="Sections">
-      <button role="tab" id="t-document" aria-controls="document" aria-selected="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1a3 3 0 00-3 3v4a3 3 0 006 0V4a3 3 0 00-3-3zm-5 7a.75.75 0 011.5 0 3.5 3.5 0 007 0 .75.75 0 011.5 0 5 5 0 01-4.25 4.94V15h-1.5v-2.06A5 5 0 013 8z"/></svg>Document a language</button>
-      <button role="tab" id="t-results" aria-controls="results" aria-selected="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 14h14v1.5H1zM2.5 9h2.5v4H2.5zm4.25-4h2.5v8h-2.5zM11 7h2.5v6H11z"/></svg>Research results</button>
-      <button role="tab" id="t-about" aria-controls="about" aria-selected="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1a7 7 0 110 14A7 7 0 018 1zm0 1.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM7.25 7h1.5v4.5h-1.5zM8 4.25a1 1 0 110 2 1 1 0 010-2z"/></svg>About &amp; demos</button>
-    </nav>
-  </div>
-</div>
-
 <main id="main">
-<div class="wrap">
 
-<!-- ================= DOCUMENT ================= -->
-<section class="panel" id="document" role="tabpanel" aria-labelledby="t-document">
-  <div class="hero">
-    <div>
-      <div class="eyebrow">Documentation session</div>
-      <h1>Every answer teaches the model something. It asks for what it knows least.</h1>
-      <p class="lede">Choose a language and a way to share it. On the right, a Bayesian model tracks seven word-order patterns and picks the next question by expected information gain.</p>
-    </div>
-    <p class="hero-note"><b>The language starts unknown.</b> In the mystery languages, the model is not told the name, the family or what any word means. It starts from what is typical across the world's languages and learns only from answers.</p>
+<!-- ======================= EXPLORE ======================= -->
+<section class="page" id="explore" aria-labelledby="h-explore">
+  <div class="wrap">
+    <p class="kicker">A CS109 probability project</p>
+    <h1 id="h-explore" class="display">Given limited time with speakers, which question should we ask next?</h1>
+    <p class="lede">LinguaPreserve is an interviewer that picks each question by how much it is expected to teach, and keeps a running account of what it has learned and what is still uncertain.</p>
   </div>
+  <div class="wrap map-wrap">
+    <div class="map-col">
+      <figure class="map" id="map" aria-label="World map of languages"></figure>
+      <ul class="map-key" aria-label="Map legend">
+        <li><i class="k-int"></i>Interactive demo (6)</li>
+        <li><i class="k-res"></i>Research dataset only (43)</li>
+        <li><i class="k-gb"></i><span id="gbCount">Languages</span> in Grambank, used to build the prior</li>
+      </ul>
+    </div>
+    <aside class="lang-card" id="langCard" aria-live="polite"></aside>
+  </div>
+  <div class="wrap explore-foot">
+    <div class="search">
+      <label for="langSearch">Find a language</label>
+      <input id="langSearch" type="search" autocomplete="off" placeholder="Type a name, family or region" role="combobox" aria-expanded="false" aria-controls="langList" aria-autocomplete="list">
+      <ul id="langList" role="listbox" hidden></ul>
+    </div>
+    <div class="starts">
+      <button class="start" data-start="mystery"><b>Try a mystery language</b><span>One of the six demo languages, chosen at random. Its name and family stay hidden until you finish.</span></button>
+      <button class="start" data-start="live"><b>Document a language you speak</b><span>Type your answers. Nothing leaves your browser.</span></button>
+    </div>
+  </div>
+</section>
 
-  <div class="controls">
-    <div class="block">
-      <span class="bl"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1a7 7 0 100 14A7 7 0 008 1zm4.9 6.25h-2.2a11 11 0 00-.9-4 5.5 5.5 0 013.1 4zM8 2.6c.6.8 1.1 2.4 1.2 4.65H6.8C6.9 5 7.4 3.4 8 2.6zM6.2 3.25a11 11 0 00-.9 4H3.1a5.5 5.5 0 013.1-4zM3.1 8.75h2.2a11 11 0 00.9 4 5.5 5.5 0 01-3.1-4zM8 13.4c-.6-.8-1.1-2.4-1.2-4.65h2.4C9.1 11 8.6 12.6 8 13.4zm1.8-.65a11 11 0 00.9-4h2.2a5.5 5.5 0 01-3.1 4z"/></svg>Language</span>
-      <label class="sr" for="lang">Language</label>
-      <select id="lang"></select>
-      <p class="note" id="langNote"></p>
-    </div>
-    <div class="block">
-      <span class="bl"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3h12v1.5H2zm0 4.25h12v1.5H2zm0 4.25h8v1.5H2z"/></svg>How would you like to share it?</span>
-      <div class="seg" role="group" aria-label="Method">
-        <button id="m-questions" aria-pressed="true"><b>Answer questions</b><small>Short guided prompts</small></button>
-        <button id="m-story" aria-pressed="false"><b>Tell a story</b><small>Speak naturally</small></button>
-        <button id="m-ai" aria-pressed="false"><b>Check AI sentences</b><small>Research pilot</small></button>
+<!-- ======================= DOCUMENT ======================= -->
+<section class="page" id="document" aria-labelledby="h-document" hidden>
+  <div class="wrap doc">
+    <div class="interview">
+      <div class="session-bar">
+        <span id="sessLang" class="sess-lang"></span>
+        <span class="sess-actions">
+          <button class="link" id="settingsBtn" aria-expanded="false" aria-controls="settings">Advanced settings</button>
+          <button class="link" id="endBtn">End session</button>
+        </span>
       </div>
-    </div>
-    <div class="block">
-      <span class="bl"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.9 1h2.2l.4 1.9 1.2.5 1.6-1.1 1.6 1.6-1.1 1.6.5 1.2 1.9.4v2.2l-1.9.4-.5 1.2 1.1 1.6-1.6 1.6-1.6-1.1-1.2.5-.4 1.9H6.9l-.4-1.9-1.2-.5-1.6 1.1-1.6-1.6 1.1-1.6-.5-1.2L1 9.1V6.9l1.9-.4.5-1.2-1.1-1.6 1.6-1.6 1.6 1.1 1.2-.5zM8 5.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"/></svg>Settings</span>
-      <details class="acc" id="settings">
-        <summary>Model and labels</summary>
-        <div class="field"><label for="prior">What the model assumes before any data</label><select id="prior"></select></div>
+      <div id="settings" class="settings" hidden>
+        <div class="field"><label for="prior">What the model believes before any answers</label><select id="prior"></select></div>
         <div class="field"><label for="labels">Labelling errors</label><select id="labels"></select></div>
-        <div class="row" style="margin-top:10px"><button class="btn ghost" id="reset">Start over</button></div>
-      </details>
-      <p class="note" id="settingsNote"></p>
+        <p class="fine">Changing a setting starts a new session.</p>
+      </div>
+      <div id="stage" class="stage" aria-live="polite"></div>
     </div>
-  </div>
-
-  <div class="doc-grid">
-    <div class="block speaker" id="speaker" aria-live="polite"></div>
-    <div class="dash">
-      <div class="block">
-        <span class="bl"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 14h14v1.5H1zM2.5 9h2.5v4H2.5zm4.25-4h2.5v8h-2.5zM11 7h2.5v6H11z"/></svg>Researcher dashboard</span>
-        <div class="stats">
-          <div class="stat"><div class="k">Observations</div><div class="v" id="sObs">0</div><div class="s">word orders recorded</div></div>
-          <div class="stat"><div class="k">Words collected</div><div class="v" id="sWords">0</div><div class="s" id="sTypes">0 different</div></div>
-          <div class="stat"><div class="k">Mean confidence</div><div class="v" id="sConf">–</div><div class="s">in the leading answer</div></div>
-        </div>
-      </div>
-      <div class="block">
-        <span class="bl">Emerging grammatical patterns</span>
-        <div class="patterns" id="patterns"></div>
-        <p class="note" id="patNote">Bar = probability of the leading answer. “Mixed” means both orders are common.</p>
-      </div>
-      <div class="next" id="next"></div>
-      <div class="block">
-        <span class="bl">Total uncertainty (bits)</span>
-        <div id="spark"></div>
-        <div class="row" style="justify-content:space-between"><span class="note" id="hNote"></span><button class="btn" id="reveal">Reveal the language</button></div>
-        <div id="revealOut"></div>
-      </div>
-      <div class="block">
-        <span class="bl">Research only</span>
-        <label class="switch"><input type="checkbox" id="aiToggle"><span><b>Add 50 AI-generated sentences</b> to the evidence (real Gemma output from Study 2, read by a parser). Watch what happens to confidence, then reveal.</span></label>
-        <div id="aiOut"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="block race">
-    <span class="bl">Which way learns faster?</span>
-    <div class="race-grid">
-      <div>
-        <h3>Race three strategies on this language</h3>
-        <p class="muted" style="margin:0 0 12px">Each strategy collects the same number of word-order observations from held-out text, averaged over 12 random orderings. The score is how many of the seven patterns the model gets right, judged against all of this language's data.</p>
-        <button class="btn primary" id="raceBtn">Run the race</button>
-        <p class="note" id="raceNote">Across 47 languages (Figure 6): after 10 observations, information-gain questions were right 93% of the time, random questions 84%, and listening 72%.</p>
-      </div>
-      <div id="raceChart"><p class="muted">Press <b>Run the race</b>. It takes about a second.</p></div>
-    </div>
-  </div>
-
-  <div class="block examples" style="margin-top:12px">
-    <span class="bl">Examples</span>
-    <table><tbody id="examples"></tbody></table>
+    <aside class="learned" aria-labelledby="h-learned">
+      <h2 id="h-learned" class="side-h">What the model has learned</h2>
+      <dl class="counts">
+        <div><dt>Word-order observations</dt><dd id="cObs">0</dd></div>
+        <div><dt>Distinct words recorded</dt><dd id="cTypes">0</dd><dd class="sub" id="cTokens">of 0 words</dd></div>
+      </dl>
+      <h3 class="side-sub">Emerging patterns</h3>
+      <p class="fine">Bar: posterior probability of the leading hypothesis for each pattern.</p>
+      <ol class="pats" id="pats"></ol>
+      <h3 class="side-sub">Remaining uncertainty</h3>
+      <p class="unc"><span id="uNow">–</span> bits <span class="fine" id="uWas"></span></p>
+      <p class="fine">Total posterior entropy over the seven patterns (at most 7 × log₂3 ≈ 11.1 bits). It measures what is unknown about these patterns, not about the whole language.</p>
+    </aside>
   </div>
 </section>
 
-<!-- ================= RESULTS ================= -->
-<section class="panel" id="results" role="tabpanel" aria-labelledby="t-results" hidden>
-  <div class="hero">
-    <div>
-      <div class="eyebrow">What we found</div>
-      <h1>How much data does it take to document a language?</h1>
-      <p class="lede">Two studies on 47 Universal Dependencies treebanks, with Grambank as the outside reference. Study 1 asks what to collect. Study 2 asks whether AI-generated text can stand in for it.</p>
-    </div>
-    <p class="hero-note">All numbers are measured, with 95% bootstrap intervals. The languages are not endangered; we simulate scarcity by hiding most of each corpus.</p>
+<!-- ======================= RESEARCH ======================= -->
+<section class="page" id="research" aria-labelledby="h-research" hidden>
+  <div class="wrap">
+    <p class="kicker">Research</p>
+    <h1 id="h-research" class="display">Two studies, one question: how much authentic knowledge can limited data recover?</h1>
+    <p class="lede">We simulated scarcity on Universal Dependencies treebanks (47 languages for grammar, six for vocabulary and synthetic data), using Grambank as an outside reference. Every number below is measured, with 95% bootstrap intervals. These languages are not endangered.</p>
+    <nav class="toc" aria-label="Studies"><a href="#research/s1">Study 1 · How should we document a language?</a><a href="#research/s2">Study 2 · How much is synthetic data worth?</a><a href="#research/appendix">All figures</a></nav>
   </div>
-  <div id="findings"></div>
 
-  <div class="section-head">
-    <div class="eyebrow">Synthetic data pilot</div>
-    <h2>Can AI-generated text replace speakers?</h2>
-    <p class="lede">We gave a local LLM (Gemma) 1,000 real words of each language and asked for 5,000 more. Then we measured what those words were worth against 5,000 real ones.</p>
+  <div class="wrap study" id="s1">
+    <p class="kicker">Study 1</p>
+    <h2 class="h2">How can we best document a language?</h2>
+    <div id="s1Findings"></div>
+    <div class="demo" id="raceDemo"></div>
+    <details class="more"><summary>More Study 1 results</summary><div id="s1More"></div></details>
   </div>
-  <div class="pilot" id="pilot"></div>
 
-  <div class="section-head">
-    <details class="acc">
-      <summary><h2 style="margin:0">All 22 figures</h2></summary>
-      <div class="gallery" id="gallery"></div>
-    </details>
+  <div class="wrap study" id="s2">
+    <p class="kicker">Study 2</p>
+    <h2 class="h2">How much real data is synthetic data worth?</h2>
+    <p class="lede sm">A local LLM (Gemma, through Ollama) got 1,000 real words of each language and wrote 5,000 more. We compared adding those to adding 5,000 real words, or repeating the 1,000 seed words.</p>
+    <div id="s2Findings"></div>
+    <div class="demo" id="aiDemo"></div>
+    <details class="more"><summary>More Study 2 results</summary><div id="s2More"></div></details>
   </div>
-  <dialog id="lightbox"><img alt=""><div class="cap"><h3></h3><p></p><button class="btn" id="lbClose">Close</button></div></dialog>
-</section>
 
-<!-- ================= ABOUT ================= -->
-<section class="panel" id="about" role="tabpanel" aria-labelledby="t-about" hidden>
-  <div class="hero">
-    <div>
-      <div class="eyebrow">About</div>
-      <h1>A probabilistic interviewer, not a recording app.</h1>
-      <p class="lede">Existing documentation tools record, transcribe and archive. This project asks a narrower question: given what we have heard so far, which question should we ask next, and how much is still missing?</p>
-    </div>
-    <p class="hero-note">Speakers, communities and their consent come first. Grammar and vocabulary are only part of what a language is.</p>
-  </div>
-  <div class="about-grid">
-    <div class="block" style="grid-column:1/-1">
-      <span class="bl">Demo catalog</span>
-      <table class="cat"><thead><tr><th>Demo</th><th>What it does</th><th>Where</th></tr></thead><tbody id="catalog"></tbody></table>
-    </div>
-    <div class="block">
-      <span class="bl">How the model works</span>
-      <ul class="clean">
-        <li><b>Bayes’ theorem.</b> Each pattern has three answers (order A, order B, mixed). <span class="formula">P(G | D) ∝ P(D | G) P(G)</span></li>
-        <li><b>Beta distribution.</b> Within an answer, the rate θ of order A is Beta; the evidence is a Beta–Binomial marginal <span class="formula">B(α+k, β+m)/B(α, β)</span>.</li>
-        <li><b>Information gain.</b> The next question maximises <span class="formula">H(G|D) − E[H(G|D, answer)]</span>.</li>
-        <li><b>Law of total probability.</b> If labels are wrong with probability ε, <span class="formula">P(A recorded | θ) = θ(1−ε) + (1−θ)ε</span>.</li>
-        <li><b>Correlated patterns.</b> A chain-rule prior over all 3⁷ = 2,187 combinations lets one answer move beliefs about the others.</li>
-        <li><b>Good–Turing.</b> The chance the next word is new is about <span class="formula">N₁ / N</span>.</li>
-      </ul>
-    </div>
-    <div class="block">
-      <span class="bl">Where the labels come from</span>
-      <p style="margin-top:0">The model needs to know which word is the noun and which is the adjective. It does not get that from the language’s name.</p>
-      <ul class="clean">
-        <li><b>Mystery languages:</b> answers are held-out sentences from a treebank. Their labels come from linguists’ annotation, standing in for a documenter. Under Settings you can make 20–30% of the labels wrong.</li>
-        <li><b>A language you speak:</b> the app asks for three phrases that differ by one word each (“three goats”, “two goats”, “three children”). It works out which word changed with which meaning, then asks you to confirm.</li>
-        <li><b>AI sentences:</b> a parser reads them, so parser errors can mix with generation errors.</li>
-      </ul>
-    </div>
-    <div class="block">
-      <span class="bl">Design and workflow references</span>
-      <ul class="clean">
-        <li><b>LIG-Aikuma</b>: several interview modes (free storytelling, elicitation from images) and a speaker-friendly recording flow.</li>
-        <li><b>SayMore</b>: sessions, participants and consent.</li>
-        <li><b>LingSync</b>: a community-centred, searchable shared database.</li>
-        <li><b>StoryCorps</b>, <b>Typeform</b>, the <b>Endangered Languages Project</b> and <b>Our World in Data</b>: the visual direction.</li>
-      </ul>
-      <p class="note">We have not checked whether any of these tools chooses questions by expected information gain, so we make no claim that this is new.</p>
-    </div>
-    <div class="block">
-      <span class="bl">Data, privacy and credits</span>
-      <ul class="clean">
-        <li>Sentences: Universal Dependencies (English-GUM CC BY 4.0, Spanish-AnCora CC BY 4.0, Finnish-TDT, Turkish-BOUN and Wolof-WTB CC BY-SA 4.0, Basque-BDT CC BY-NC-SA 3.0). Typology: Grambank (CC BY 4.0).</li>
-        <li>AI sentences: Gemma, run locally through Ollama in Study 2. Nothing is generated on this page.</li>
-        <li>Nothing you type leaves your browser or is saved. Close the tab and it is gone.</li>
-        <li>A CS109 (Probability for Computer Scientists) Challenge project. Built with help from an AI coding assistant (Claude); the write-up says how.</li>
-      </ul>
-    </div>
+  <div class="wrap study" id="appendix">
+    <p class="kicker">Appendix</p>
+    <h2 class="h2">All 22 figures</h2>
+    <p class="lede sm">Each figure as made for the report, with the first sentence of its caption. Open one to see it in full.</p>
+    <div id="figs" class="figs"></div>
   </div>
 </section>
 
-</div>
+<!-- ======================= METHODOLOGY ======================= -->
+<section class="page" id="methodology" aria-labelledby="h-method" hidden>
+  <div class="wrap narrow">
+    <p class="kicker">Methodology</p>
+    <h1 id="h-method" class="display">How the interviewer calculates, step by step</h1>
+    <p class="lede">These steps follow a documentation session in order. Worked examples use the same data and code that run on this site.</p>
+    <div id="methodBody"></div>
+  </div>
+</section>
+
 </main>
-<footer><div class="wrap">LinguaPreserve · CS109 Challenge 2026 · UD treebanks and Grambank used under their licences (see About) · Not a recording tool: no audio is captured.</div></footer>
 
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>LinguaPreserve · a CS109 (Probability for Computer Scientists) Challenge project, Stanford, 2026. Built with help from an AI coding assistant (Claude); the write-up says how.</p>
+    <p>Data: Universal Dependencies treebanks and Grambank, used under their licences (see Methodology). Map: Natural Earth. Nothing you type is sent anywhere or saved. <a href="https://github.com/lindazeng979/linguapreserve">Source code</a></p>
+  </div>
+</footer>
 <script type="module" src="assets/app.js"></script>
 </body>
 </html>

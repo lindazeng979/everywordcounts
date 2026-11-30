@@ -23,15 +23,15 @@ export function lineChart(host, o) {
   const yf = o.yFmt || fmtPct;
   // grid + axes (recessive)
   for (const v of o.yTicks || [y0, (y0 + y1) / 2, y1]) {
-    el("line", { x1: m.l, x2: W - m.r, y1: ty(v), y2: ty(v), stroke: "#e2d8c4", "stroke-width": 1 }, svg);
-    el("text", { x: m.l - 8, y: ty(v) + 4, "text-anchor": "end", "font-size": 12, fill: "#6c6a5e" }, svg).textContent = yf(v);
+    el("line", { x1: m.l, x2: W - m.r, y1: ty(v), y2: ty(v), stroke: "#e3e8ee", "stroke-width": 1 }, svg);
+    el("text", { x: m.l - 8, y: ty(v) + 4, "text-anchor": "end", "font-size": 12, fill: "#5b6573" }, svg).textContent = yf(v);
   }
   for (const v of o.xTicks || [x0, x1]) {
-    el("text", { x: tx(v), y: Hh - m.b + 18, "text-anchor": "middle", "font-size": 12, fill: "#6c6a5e" }, svg).textContent = (o.xFmt || (x => x))(v);
+    el("text", { x: tx(v), y: Hh - m.b + 18, "text-anchor": "middle", "font-size": 12, fill: "#5b6573" }, svg).textContent = (o.xFmt || (x => x))(v);
   }
-  el("line", { x1: m.l, x2: W - m.r, y1: Hh - m.b, y2: Hh - m.b, stroke: "#d2c5ab" }, svg);
-  if (o.xLabel) el("text", { x: (m.l + W - m.r) / 2, y: Hh - 6, "text-anchor": "middle", "font-size": 12, fill: "#3c4a41" }, svg).textContent = o.xLabel;
-  if (o.diagonal) el("line", { x1: tx(x0), y1: ty(x0), x2: tx(Math.min(x1, y1)), y2: ty(Math.min(x1, y1)), stroke: "#8a8478", "stroke-dasharray": "4 4" }, svg);
+  el("line", { x1: m.l, x2: W - m.r, y1: Hh - m.b, y2: Hh - m.b, stroke: "#cdd5de" }, svg);
+  if (o.xLabel) el("text", { x: (m.l + W - m.r) / 2, y: Hh - 6, "text-anchor": "middle", "font-size": 12, fill: "#2c3644" }, svg).textContent = o.xLabel;
+  if (o.diagonal) el("line", { x1: tx(x0), y1: ty(x0), x2: tx(Math.min(x1, y1)), y2: ty(Math.min(x1, y1)), stroke: "#8a939f", "stroke-dasharray": "4 4" }, svg);
   // bands, then lines
   for (const s of o.series) {
     if (s.pts[0].length > 3 && s.pts[0][2] != null && !s.noBand) {
@@ -42,7 +42,7 @@ export function lineChart(host, o) {
   const ends = [];
   for (const s of o.series) {
     if (s.scatter) {
-      for (const p of s.pts) el("circle", { cx: tx(p[0]), cy: ty(p[1]), r: 4.5, fill: s.color, stroke: "#fffdf8", "stroke-width": 2 }, svg);
+      for (const p of s.pts) el("circle", { cx: tx(p[0]), cy: ty(p[1]), r: 4.5, fill: s.color, stroke: "#ffffff", "stroke-width": 2 }, svg);
       continue;
     }
     el("polyline", { points: s.pts.map(p => `${tx(p[0])},${ty(p[1])}`).join(" "), fill: "none", stroke: s.color, "stroke-width": s.width || 2.25, "stroke-linejoin": "round", "stroke-linecap": "round", ...(s.dash ? { "stroke-dasharray": "5 4" } : {}) }, svg);
@@ -54,13 +54,13 @@ export function lineChart(host, o) {
     for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
     for (const e of ends) {
       el("circle", { cx: e.x, cy: ty(e.s.pts[e.s.pts.length - 1][1]), r: 3.5, fill: e.s.color }, svg);
-      el("text", { x: e.x + 8, y: e.y + 4, "font-size": 12.5, fill: "#1e2a23", "font-weight": 500 }, svg).textContent = e.s.short || e.s.name;
+      el("text", { x: e.x + 8, y: e.y + 4, "font-size": 12.5, fill: "#0b1320", "font-weight": 500 }, svg).textContent = e.s.short || e.s.name;
     }
   }
   // crosshair tooltip
   const ux = [...new Set(xs)].sort((a, b) => a - b);
-  const vline = el("line", { y1: m.t, y2: Hh - m.b, stroke: "#1e2a23", "stroke-width": 1, opacity: 0 }, svg);
-  const dots = o.series.map(s => el("circle", { r: 4.5, fill: s.color, stroke: "#fffdf8", "stroke-width": 2, opacity: 0 }, svg));
+  const vline = el("line", { y1: m.t, y2: Hh - m.b, stroke: "#0b1320", "stroke-width": 1, opacity: 0 }, svg);
+  const dots = o.series.map(s => el("circle", { r: 4.5, fill: s.color, stroke: "#ffffff", "stroke-width": 2, opacity: 0 }, svg));
   const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: Hh - m.t - m.b, fill: "transparent" }, svg);
   const move = ev => {
     const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W;
@@ -93,19 +93,19 @@ export function barChart(host, o) {
   const x0 = o.xMin ?? 0, x1 = o.xMax ?? 1, f = o.fmt || fmtPct;
   const tx = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
   for (const v of o.xTicks || [x0, (x0 + x1) / 2, x1]) {
-    el("line", { x1: tx(v), x2: tx(v), y1: m.t, y2: Hh - m.b, stroke: "#e2d8c4" }, svg);
-    el("text", { x: tx(v), y: Hh - m.b + 16, "text-anchor": "middle", "font-size": 12, fill: "#6c6a5e" }, svg).textContent = f(v);
+    el("line", { x1: tx(v), x2: tx(v), y1: m.t, y2: Hh - m.b, stroke: "#e3e8ee" }, svg);
+    el("text", { x: tx(v), y: Hh - m.b + 16, "text-anchor": "middle", "font-size": 12, fill: "#5b6573" }, svg).textContent = f(v);
   }
-  if (o.ref != null) el("line", { x1: tx(o.ref), x2: tx(o.ref), y1: m.t, y2: Hh - m.b, stroke: "#1e2a23", "stroke-dasharray": "3 3", opacity: .5 }, svg);
+  if (o.ref != null) el("line", { x1: tx(o.ref), x2: tx(o.ref), y1: m.t, y2: Hh - m.b, stroke: "#0b1320", "stroke-dasharray": "3 3", opacity: .5 }, svg);
   let y = m.t + gpad / 2;
   for (const g of o.groups) {
     const gh = g.bars.length * (bh + gap) - gap;
-    el("text", { x: m.l - 10, y: y + gh / 2 + 4, "text-anchor": "end", "font-size": 12.5, fill: "#1e2a23" }, svg).textContent = g.label;
+    el("text", { x: m.l - 10, y: y + gh / 2 + 4, "text-anchor": "end", "font-size": 12.5, fill: "#0b1320" }, svg).textContent = g.label;
     for (const b of g.bars) {
       const w = Math.max(tx(Math.max(b.v, x0)) - tx(x0), 1);
       const r = el("path", { d: `M${tx(x0)},${y}h${w - 4}a4,4 0 0 1 4,4v${bh - 8}a4,4 0 0 1 -4,4h${-(w - 4)}z`, fill: b.color }, svg);
-      if (b.lo != null) el("line", { x1: tx(b.lo), x2: tx(b.hi), y1: y + bh / 2, y2: y + bh / 2, stroke: "#1e2a23", "stroke-width": 1.25, opacity: .6 }, svg);
-      if (o.valueLabels !== false) el("text", { x: tx(Math.max(b.v, b.hi ?? b.v)) + 6, y: y + bh - 2, "font-size": 11.5, fill: "#3c4a41" }, svg).textContent = f(b.v);
+      if (b.lo != null) el("line", { x1: tx(b.lo), x2: tx(b.hi), y1: y + bh / 2, y2: y + bh / 2, stroke: "#0b1320", "stroke-width": 1.25, opacity: .6 }, svg);
+      if (o.valueLabels !== false) el("text", { x: tx(Math.max(b.v, b.hi ?? b.v)) + 6, y: y + bh - 2, "font-size": 11.5, fill: "#2c3644" }, svg).textContent = f(b.v);
       const hit = el("rect", { x: m.l, y: y - 1, width: W - m.l, height: bh + 2, fill: "transparent" }, svg);
       hit.addEventListener("pointermove", ev => {
         const rr = svg.getBoundingClientRect();
@@ -122,5 +122,5 @@ export function barChart(host, o) {
 export function sparkline(host, vals) {
   const W = 300, Hh = 46, mx = Math.max(...vals, 1e-9);
   const pts = vals.map((v, i) => `${vals.length < 2 ? W : i / (vals.length - 1) * W},${4 + (1 - v / mx) * (Hh - 8)}`);
-  host.innerHTML = `<svg class="spark" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(" ")}" fill="none" stroke="#b5532a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+  host.innerHTML = `<svg class="spark" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(" ")}" fill="none" stroke="#e4572e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
 }

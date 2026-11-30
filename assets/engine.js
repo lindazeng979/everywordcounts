@@ -124,6 +124,10 @@ export function alignPair(texts) {
   if (!Dset.length || !Hset.length) return { ok: false, b, reason: "nochange" };
   if (!Dx.length || !Hx.length) return { ok: false, b, reason: "oneword", word: Dset.map(i => b[i]).join(" ") };
   const order = Math.max(...Dx) < Math.min(...Hx) ? 1 : Math.min(...Dx) > Math.max(...Hx) ? 0 : null;
-  let best = [Dx[0], Hx[0]]; for (const i of Dx) for (const j of Hx) if (Math.abs(i - j) < Math.abs(best[0] - best[1])) best = [i, j];
+  // pre-select the word that carries each meaning: when several words changed (e.g. an article that agrees with the
+  // noun), prefer the longest (content words are usually longer than articles), then the closest pair
+  const pickLong = ix => { const L = Math.max(...ix.map(i => b[i].length)); return ix.filter(i => b[i].length === L); };
+  const Dl = pickLong(Dx), Hl = pickLong(Hx);
+  let best = [Dl[0], Hl[0]]; for (const i of Dl) for (const j of Hl) if (Math.abs(i - j) < Math.abs(best[0] - best[1])) best = [i, j];
   return { ok: order !== null, b, dep: best[0], head: best[1], Dx, Hx, order, reason: order === null ? "interleaved" : "" };
 }
