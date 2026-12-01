@@ -1,7 +1,7 @@
 // Document a language: the interviewer. One screen at a time (choose → mode → question/story → update → …),
 // with a persistent panel of what has been learned. All numbers shown come from the live model state.
 import { Model, CL, H, credit, tokenize, mulberry32, alignPair } from "./engine.js";
-import { $, esc, pct, DATA, NAME, HYP, Q, PAIRS, orderText, hypName, hypShort, tex, f2, f3 } from "./common.js";
+import { $, esc, pct, DATA, NAME, HYP, Q, PAIRS, EXAMPLE, exampleOf, orderText, hypName, hypShort, tex, f2, f3 } from "./common.js";
 
 const MYSTERY_POOL = ["Wolof", "Finnish", "Spanish", "Basque", "English", "Turkish"];
 const PRIOR_TEXT = { family: "Typical of its language family (Grambank)", global: "Typical of the world’s languages (Grambank)", joint: "Typical of the world’s languages, with correlated patterns (Grambank)", uniform: "Nothing: every hypothesis equally likely" };
@@ -194,13 +194,13 @@ function hl(text, ob) {
 function renderDemoQ() {
   const v = S.view, key = v.key;
   let html = `<p class="q-num">Question ${String(v.qn).padStart(2, "0")} <span>· ${NAME[key]} order</span></p>
-    <h1 class="q">${Q[key].qs[v.v]}</h1><p class="q-pic" aria-hidden="true">${Q[key].pic[v.v]}</p>`;
+    <h1 class="q">Could you say a sentence with ${EXAMPLE[key]}?</h1><p class="q-sub" style="margin-bottom:14px">For example, “${esc(exampleOf(key, v.v))}”.</p><p class="q-pic" aria-hidden="true">${Q[key].pic[v.v]}</p>`;
   if (v.phase === "ask") {
-    html += `<p class="q-sub">The speaker here is simulated. Their answer will be a held-out sentence from the ${S.kind === "mystery" ? "language’s" : esc(S.lang)} treebank that contains this kind of phrase, since we have no recordings of these exact prompts.</p>
+    html += `<p class="q-sub">The speaker here is simulated, and cannot translate the example. They answer with a real sentence from held-out ${S.kind === "mystery" ? "" : esc(S.lang) + " "}text that contains this kind of phrase. Only the order of its two marked words is recorded.</p>
       <div class="go row"><button class="btn" data-a="hear" data-focus>Hear the speaker’s answer <kbd>↵</kbd></button></div>${whyBlock(v)}${navRow(`<button class="link" data-a="skip">Skip this question</button>`)}`;
   } else {
-    html += `<p class="who">Speaker’s answer (held-out sentence)</p><p class="said">${hl(v.text, v.ob)}</p>
-      <p class="prov">Label: ${v.flip ? `<span class="flag">flipped by a simulated labelling error</span>` : `the treebank’s annotators marked “${esc(v.ob[2])}” as the ${esc(Q[key].dep)} and “${esc(v.ob[3])}” as the ${esc(Q[key].head)}`}. They stand in for a documenter who already knows the grammar.</p>
+    html += `<p class="who">Speaker’s example (a held-out sentence, not a translation)</p><p class="said">${hl(v.text, v.ob)}</p>
+      <p class="prov">Recorded: only the order of the marked pair, “${esc(v.ob[2])}” and “${esc(v.ob[3])}”. Label: ${v.flip ? `<span class="flag">flipped by a simulated labelling error</span>` : `the treebank’s annotators marked “${esc(v.ob[2])}” as the ${esc(Q[key].dep)} and “${esc(v.ob[3])}” as the ${esc(Q[key].head)}`}. They stand in for a documenter who already knows the grammar.</p>
       ${updateBlock(v.upd)}<div class="go row"><button class="btn" data-a="continue" data-focus>Continue <kbd>↵</kbd></button></div>${navRow()}`;
   }
   stage().innerHTML = html;

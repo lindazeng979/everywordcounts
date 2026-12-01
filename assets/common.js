@@ -33,6 +33,15 @@ export const Q = {
   obj_verb: { dep: "object", head: "verb", qs: ["How would you say “the woman cooked rice”?", "How would you say “he built a boat”?", "How would you say “the boy saw the dog”?"], pic: ["👩‍🍳🍚", "👨🔨⛵", "👦👀🐕"] },
   adposition: { dep: "“in/under/with” word", head: "noun", qs: ["How would you say “in the house”?", "How would you say “under the tree”?", "How would you say “with my friend”?"], pic: ["🏠 ⬅️ 🧍", "🌳 ⬇️ 🐈", "🧍🤝🧍"] },
 };
+// Demo languages have no recordings of the prompts above, so a simulated speaker cannot translate them. Their questions ask
+// for an EXAMPLE of a construction instead; the held-out corpus supplies a real sentence containing one (exactly what a
+// "question" means in the Study 1 simulations). Only the order of the two marked words is recorded.
+export const EXAMPLE = {
+  adj_noun: "a describing word with a noun", num_noun: "a number with a noun", dem_noun: "“this” or “that” with a noun",
+  poss_noun: "someone and something that belongs to them", subj_verb: "someone or something doing an action",
+  obj_verb: "someone doing something to something", adposition: "a word like “in”, “under” or “with” and a noun",
+};
+export const exampleOf = (key, v) => (Q[key].qs[v].match(/“(.+?)”/) || [, ""])[1];
 // contrastive phrases: [base, dependent changed, head changed]; g = [dependent, head, new dependent, new head]
 export const PAIRS = {
   num_noun: [{ p: [["three goats", "🐐🐐🐐"], ["two goats", "🐐🐐"], ["three children", "🧒🧒🧒"]], g: ["three", "goats", "two", "children"] }, { p: [["two houses", "🏠🏠"], ["five houses", "🏠🏠🏠🏠🏠"], ["two dogs", "🐕🐕"]], g: ["two", "houses", "five", "dogs"] }],
