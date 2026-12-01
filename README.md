@@ -25,3 +25,5 @@ the browser or is stored.
 
 Data: Universal Dependencies and Grambank, used under their licences (listed under Methodology). Map: Natural Earth. Equations
 are rendered with KaTeX, loaded from a CDN.
+
+When you change a script or the stylesheet, change the `?v=` version on every asset URL (in `index.html` and in each `import`) so that browsers do not keep serving the cached old file.
