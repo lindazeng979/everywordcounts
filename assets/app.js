@@ -1,9 +1,9 @@
 // Router and start-up: four sections, one visible at a time (#explore, #document, #research, #methodology).
-import { $, loadData } from "./common.js?v=20261201a";
-import { initExplore } from "./explore.js?v=20261201a";
-import { initInterview, startSession, ensureSession } from "./interview.js?v=20261201a";
-import { initResearch } from "./research.js?v=20261201a";
-import { initMethod } from "./method.js?v=20261201a";
+import { $, loadData } from "./common.js?v=20261201c";
+import { initExplore } from "./explore.js?v=20261201c";
+import { initInterview, startSession, ensureSession } from "./interview.js?v=20261201c";
+import { initResearch } from "./research.js?v=20261201c";
+import { initMethod } from "./method.js?v=20261201c";
 
 const PAGES = ["explore", "document", "research", "methodology"];
 const done = {};

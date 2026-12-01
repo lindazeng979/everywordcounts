@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="assets/style.css?v=20261201a">
+<link rel="stylesheet" href="assets/style.css?v=20261201c">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -87,12 +87,15 @@
         <div><dt>Word-order observations</dt><dd id="cObs">0</dd></div>
         <div><dt>Distinct words recorded</dt><dd id="cTypes">0</dd><dd class="sub" id="cTokens">of 0 words</dd></div>
       </dl>
-      <h3 class="side-sub">Emerging patterns</h3>
-      <p class="fine">Bar: posterior probability of the leading hypothesis for each pattern.</p>
+      <h3 class="side-sub">Grammar beliefs</h3>
+      <p class="fine">Posterior probability of each hypothesis, P(G | D) ∝ P(G) · B(α<sub>G</sub>+a, β<sub>G</sub>+b) / B(α<sub>G</sub>, β<sub>G</sub>), where a and b count the two orders observed so far.</p>
+      <ul class="key3" aria-label="Legend"><li><i class="c0"></i>order A dominant</li><li><i class="c1"></i>order B dominant</li><li><i class="c2"></i>both common (mixed)</li></ul>
+      <p class="fine">H = uncertainty in bits · IG = expected information gain of asking once more. The outlined pattern is the one being asked about.</p>
       <ol class="pats" id="pats"></ol>
       <h3 class="side-sub">Remaining uncertainty</h3>
       <p class="unc"><span id="uNow">–</span> bits <span class="fine" id="uWas"></span></p>
-      <p class="fine">Total posterior entropy over the seven patterns (at most 7 × log₂3 ≈ 11.1 bits). It measures what is unknown about these patterns, not about the whole language.</p>
+      <div id="uChart" class="u-chart"></div>
+      <p class="fine">Total posterior entropy, Σ H(G|D), over the seven patterns (at most 7 × log₂3 ≈ 11.1 bits). It measures what is unknown about these patterns, not about the whole language.</p>
     </aside>
   </div>
 </section>
@@ -149,6 +152,6 @@
     <p>Data: Universal Dependencies treebanks and Grambank, used under their licences (see Methodology). Map: Natural Earth. Nothing you type is sent anywhere or saved. <a href="https://github.com/lindazeng979/linguapreserve">Source code</a></p>
   </div>
 </footer>
-<script type="module" src="assets/app.js?v=20261201a"></script>
+<script type="module" src="assets/app.js?v=20261201c"></script>
 </body>
 </html>

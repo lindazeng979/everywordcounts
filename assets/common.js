@@ -5,8 +5,8 @@ export const pct = (v, d = 0) => (v * 100).toFixed(d) + "%";
 export const COL = { ig: "#e4572e", random: "#2f63b8", listen: "#109c92", conv: "#b98a00" };
 export const DATA = {};
 export async function loadData() {
-  const [demo, results, map] = await Promise.all(["demo", "results", "map"].map(n => fetch(`data/${n}.json`).then(r => { if (!r.ok) throw new Error(`data/${n}.json: ${r.status}`); return r.json(); })));
-  Object.assign(DATA, { D: demo, R: results, MAP: map });
+  const [demo, results, map, phrases] = await Promise.all(["demo", "results", "map", "phrases"].map(n => fetch(`data/${n}.json`).then(r => { if (!r.ok) throw new Error(`data/${n}.json: ${r.status}`); return r.json(); })));
+  Object.assign(DATA, { D: demo, R: results, MAP: map, PH: phrases });
 }
 
 export const NAME = { adj_noun: "Adjective–noun", num_noun: "Numeral–noun", dem_noun: "Demonstrative–noun", poss_noun: "Possessor–noun", subj_verb: "Subject–verb", obj_verb: "Object–verb", adposition: "Adposition–noun" };

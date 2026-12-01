@@ -1,6 +1,6 @@
 // Methodology: the workflow in order, with equations and worked examples computed from the site's own data and engine.
-import { Model, CL, H, tokenize } from "./engine.js?v=20261201a";
-import { $, esc, pct, DATA, NAME, SHORT, tex, f2, f3 } from "./common.js?v=20261201a";
+import { Model, CL, H, tokenize } from "./engine.js?v=20261201c";
+import { $, esc, pct, DATA, NAME, SHORT, tex, f2, f3 } from "./common.js?v=20261201c";
 
 const step = (n, title, body) => `<section class="step"><p class="n">Step ${n}</p><h2>${title}</h2>${body}</section>`;
 const eq = s => `<div class="eq">${tex(s, true)}</div>`;
@@ -31,11 +31,12 @@ export function initMethod() {
       ${worked("Worked example: adjective–noun, world-wide prior", `<p>${CL.map((c, i) => `P(${i === 2 ? "mixed" : SHORT.adj_noun[i]}) = ${f3(pr[i])}`).join(", ")}. Class Betas: ${CL.map((c, i) => `${i === 2 ? "mixed" : c} Beta(${f2(b[c][0])}, ${f2(b[c][1])})`).join(", ")}, with means ${CL.map(c => f2(b[c][0] / (b[c][0] + b[c][1]))).join(", ")}.</p>`)}
       <p>For the demo languages the target language is left out of its own prior; the “language family” prior uses other languages of the same family, and is offered only when the family is known. An optional prior links the seven patterns with the chain rule, ${tex("P(g_1,\\dots,g_7) = \\prod_j P(g_j \\mid g_1,\\dots,g_{j-1})")}, using decision trees fitted on Grambank with the target’s family held out. Evidence about one pattern then shifts beliefs about the others.</p>`),
     step(3, "Observe and label constructions", `<p>Each observation is a single construction in which we know which word is which. Order A is recorded as ${tex("Y_i = 1")}, order B as ${tex("Y_i = 0")}, with ${tex("Y_i \\mid \\theta_j \\sim \\mathrm{Bern}(\\theta_j)")}. The hard part is the label: knowing which word is the numeral.</p>
-      <p>In the demo languages there is no speaker to translate a prompt, so a question asks for an <i>example</i> of a construction (“a sentence with a number and a noun”), and the held-out corpus supplies a real sentence that contains one. The rest of the sentence is not a translation of anything; only the order of the two labelled words is used. This is also how Study 1 simulated questions.</p>
+      <p>In the demo languages there is no real speaker. For five of them the simulated speaker answers the same three contrastive phrases you would be asked, using <b>machine translations</b> (written by an AI and cross-checked against a second, local model; not checked by native speakers). The model compares them exactly as it compares your answers. When those phrases are used up, or for Wolof, where no reliable machine translation was available, the held-out corpus supplies a real sentence that contains the construction instead. That sentence is not a translation of the prompt; only the order of its two labelled words is used, which is also how Study 1 simulated questions.</p>
       <table class="tbl"><thead><tr><th>Where the label comes from</th><th>Used in</th></tr></thead><tbody>
         <tr><td>Inferred by comparing three contrastive answers, then <b>confirmed by the speaker</b></td><td>Guided interview, a language you speak</td></tr>
         <tr><td><b>Chosen by the speaker</b> (tapping the words)</td><td>When the comparison is unclear; labelling a phrase from a story</td></tr>
-        <tr><td><b>Treebank annotation</b>, standing in for a trained documenter (<i>simulated</i> observations)</td><td>Mystery and named demo languages; Study 1</td></tr>
+        <tr><td>Inferred by comparing three <b>machine-translated</b> answers (<i>simulated</i>; no speaker confirmation)</td><td>Demo languages, first two questions per pattern</td></tr>
+        <tr><td><b>Treebank annotation</b>, standing in for a trained documenter (<i>simulated</i> observations)</td><td>Demo languages after that; Study 1</td></tr>
         <tr><td><b>Automatic parser</b> (UDPipe), never human-checked</td><td>AI-generated sentences; Study 2</td></tr></tbody></table>
       <p>Labels can be wrong. If each is flipped with probability ε, the law of total probability gives the chance of recording order A:</p>
       ${eq(`P(Y_i = 1 \\mid \\theta) = \\theta(1-\\varepsilon) + (1-\\theta)\\varepsilon = \\varphi(\\theta)`)}
@@ -64,11 +65,11 @@ export function initMethod() {
       <p>We invert a monotone (isotonic) fit of the real-data curve and never extrapolate beyond it.</p>
       ${worked("Worked example: English vocabulary coverage", `<p>η = ${f2(etaEn)}, so 5,000 AI words gave the coverage of about ${Math.round(etaEn * 5000).toLocaleString()} real words. For predicting part-of-speech sequences η was ${f2(R.eta.pos_xent.English[0])}.</p>`)}`),
   ].join("") + `<section class="step"><h2>Distinctions we keep</h2><div class="distinct">
-      <div><b>Actual vs simulated observations</b>Your typed answers are actual. Demo answers are held-out treebank sentences standing in for a speaker.</div>
+      <div><b>Actual vs simulated observations</b>Your typed answers are actual. Demo answers are machine translations or held-out treebank sentences standing in for a speaker.</div>
       <div><b>Human-confirmed vs parser labels</b>Interview labels are confirmed by a person; AI-text labels come from a parser and include its errors.</div>
       <div><b>Posterior confidence vs accuracy</b>A probability of 90% is a belief. Accuracy is measured against held-out data, and the two can diverge.</div>
       <div><b>Vocabulary coverage vs documentation</b>Covering frequent words is not documenting a language, which also means meanings, culture, and its speakers’ own priorities.</div>
-      <div><b>Authentic vs synthetic evidence</b>AI sentences are never counted as evidence in the interviewer. They appear only in the Study 2 experiments.</div>
+      <div><b>Authentic vs synthetic evidence</b>Your typed answers and corpus sentences are authentic. The demo’s translated phrases are machine-made and labelled so. Study 2’s AI-generated text is never counted as evidence in the interviewer.</div>
       <div><b>Expected vs actual information gain</b>The first chooses the question; the second is what the answer turned out to teach.</div></div></section>
     <section class="step"><h2>Data and licences</h2><ul>
       <li>Universal Dependencies 2.19: English-GUM (CC BY 4.0) and English-EWT (CC BY-SA 4.0), Spanish-AnCora (CC BY 4.0), Finnish-TDT, Turkish-BOUN and Wolof-WTB (CC BY-SA 4.0), Basque-BDT (CC BY-NC-SA 3.0), and 43 more treebanks for the typology study.</li>

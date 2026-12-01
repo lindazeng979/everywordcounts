@@ -1,0 +1,460 @@
+{
+ "_about": "Machine translations of the interviewer's contrastive phrases (same order as PAIRS in assets/common.js: per pattern, two sets of [base, dependent changed, head changed]). Written by Claude (AI) on 2026-11-30; NOT checked by native speakers. Cross-check: an independent translation by Gemma (run locally) implies the same word order in every set where both translations can be aligned word by word (see _crosscheck). Gemma's Basque was poor, so Basque is the least certain. Wolof is omitted: no reliable machine translation, so Wolof keeps real corpus examples.",
+ "translator": "Claude (AI), cross-checked with Gemma run locally; not verified by speakers",
+ "English": {
+  "num_noun": [
+   [
+    "three goats",
+    "two goats",
+    "three children"
+   ],
+   [
+    "two houses",
+    "five houses",
+    "two dogs"
+   ]
+  ],
+  "adj_noun": [
+   [
+    "a big house",
+    "a small house",
+    "a big dog"
+   ],
+   [
+    "a red cloth",
+    "a white cloth",
+    "a red fish"
+   ]
+  ],
+  "dem_noun": [
+   [
+    "this tree",
+    "that tree",
+    "this dog"
+   ],
+   [
+    "this house",
+    "that house",
+    "this child"
+   ]
+  ],
+  "poss_noun": [
+   [
+    "the farmer's field",
+    "the child's field",
+    "the farmer's house"
+   ],
+   [
+    "the chief's dog",
+    "the woman's dog",
+    "the chief's house"
+   ]
+  ],
+  "subj_verb": [
+   [
+    "the dog slept",
+    "the child slept",
+    "the dog ran"
+   ],
+   [
+    "the rain fell",
+    "the fruit fell",
+    "the rain stopped"
+   ]
+  ],
+  "obj_verb": [
+   [
+    "the woman cooked rice",
+    "the woman cooked fish",
+    "the woman ate rice"
+   ],
+   [
+    "the boy saw the dog",
+    "the boy saw the bird",
+    "the boy fed the dog"
+   ]
+  ],
+  "adposition": [
+   [
+    "in the house",
+    "under the house",
+    "in the boat"
+   ],
+   [
+    "with my friend",
+    "without my friend",
+    "with my mother"
+   ]
+  ]
+ },
+ "Spanish": {
+  "num_noun": [
+   [
+    "tres cabras",
+    "dos cabras",
+    "tres niños"
+   ],
+   [
+    "dos casas",
+    "cinco casas",
+    "dos perros"
+   ]
+  ],
+  "adj_noun": [
+   [
+    "una casa grande",
+    "una casa pequeña",
+    "un perro grande"
+   ],
+   [
+    "un paño rojo",
+    "un paño blanco",
+    "un pez rojo"
+   ]
+  ],
+  "dem_noun": [
+   [
+    "este árbol",
+    "ese árbol",
+    "este perro"
+   ],
+   [
+    "esta casa",
+    "esa casa",
+    "este niño"
+   ]
+  ],
+  "poss_noun": [
+   [
+    "el campo del granjero",
+    "el campo del niño",
+    "la casa del granjero"
+   ],
+   [
+    "el perro del jefe",
+    "el perro de la mujer",
+    "la casa del jefe"
+   ]
+  ],
+  "subj_verb": [
+   [
+    "el perro durmió",
+    "el niño durmió",
+    "el perro corrió"
+   ],
+   [
+    "la lluvia cayó",
+    "la fruta cayó",
+    "la lluvia paró"
+   ]
+  ],
+  "obj_verb": [
+   [
+    "la mujer cocinó arroz",
+    "la mujer cocinó pescado",
+    "la mujer comió arroz"
+   ],
+   [
+    "el niño vio al perro",
+    "el niño vio al pájaro",
+    "el niño alimentó al perro"
+   ]
+  ],
+  "adposition": [
+   [
+    "en la casa",
+    "debajo de la casa",
+    "en el barco"
+   ],
+   [
+    "con mi amigo",
+    "sin mi amigo",
+    "con mi madre"
+   ]
+  ]
+ },
+ "Finnish": {
+  "num_noun": [
+   [
+    "kolme vuohta",
+    "kaksi vuohta",
+    "kolme lasta"
+   ],
+   [
+    "kaksi taloa",
+    "viisi taloa",
+    "kaksi koiraa"
+   ]
+  ],
+  "adj_noun": [
+   [
+    "iso talo",
+    "pieni talo",
+    "iso koira"
+   ],
+   [
+    "punainen kangas",
+    "valkoinen kangas",
+    "punainen kala"
+   ]
+  ],
+  "dem_noun": [
+   [
+    "tämä puu",
+    "tuo puu",
+    "tämä koira"
+   ],
+   [
+    "tämä talo",
+    "tuo talo",
+    "tämä lapsi"
+   ]
+  ],
+  "poss_noun": [
+   [
+    "maanviljelijän pelto",
+    "lapsen pelto",
+    "maanviljelijän talo"
+   ],
+   [
+    "päällikön koira",
+    "naisen koira",
+    "päällikön talo"
+   ]
+  ],
+  "subj_verb": [
+   [
+    "koira nukkui",
+    "lapsi nukkui",
+    "koira juoksi"
+   ],
+   [
+    "sadetta tuli",
+    "hedelmä putosi",
+    "sade lakkasi"
+   ]
+  ],
+  "obj_verb": [
+   [
+    "nainen keitti riisiä",
+    "nainen keitti kalaa",
+    "nainen söi riisiä"
+   ],
+   [
+    "poika näki koiran",
+    "poika näki linnun",
+    "poika ruokki koiran"
+   ]
+  ],
+  "adposition": [
+   [
+    "talossa",
+    "talon alla",
+    "veneessä"
+   ],
+   [
+    "ystäväni kanssa",
+    "ilman ystävääni",
+    "äitini kanssa"
+   ]
+  ]
+ },
+ "Turkish": {
+  "num_noun": [
+   [
+    "üç keçi",
+    "iki keçi",
+    "üç çocuk"
+   ],
+   [
+    "iki ev",
+    "beş ev",
+    "iki köpek"
+   ]
+  ],
+  "adj_noun": [
+   [
+    "büyük bir ev",
+    "küçük bir ev",
+    "büyük bir köpek"
+   ],
+   [
+    "kırmızı bir kumaş",
+    "beyaz bir kumaş",
+    "kırmızı bir balık"
+   ]
+  ],
+  "dem_noun": [
+   [
+    "bu ağaç",
+    "şu ağaç",
+    "bu köpek"
+   ],
+   [
+    "bu ev",
+    "o ev",
+    "bu çocuk"
+   ]
+  ],
+  "poss_noun": [
+   [
+    "çiftçinin tarlası",
+    "çocuğun tarlası",
+    "çiftçinin evi"
+   ],
+   [
+    "reisin köpeği",
+    "kadının köpeği",
+    "reisin evi"
+   ]
+  ],
+  "subj_verb": [
+   [
+    "köpek uyudu",
+    "çocuk uyudu",
+    "köpek koştu"
+   ],
+   [
+    "yağmur yağdı",
+    "meyve düştü",
+    "yağmur durdu"
+   ]
+  ],
+  "obj_verb": [
+   [
+    "kadın pirinç pişirdi",
+    "kadın balık pişirdi",
+    "kadın pirinç yedi"
+   ],
+   [
+    "oğlan köpeği gördü",
+    "oğlan kuşu gördü",
+    "oğlan köpeği besledi"
+   ]
+  ],
+  "adposition": [
+   [
+    "evde",
+    "evin altında",
+    "teknede"
+   ],
+   [
+    "arkadaşımla",
+    "arkadaşım olmadan",
+    "annemle"
+   ]
+  ]
+ },
+ "Basque": {
+  "num_noun": [
+   [
+    "hiru ahuntz",
+    "bi ahuntz",
+    "hiru haur"
+   ],
+   [
+    "bi etxe",
+    "bost etxe",
+    "bi txakur"
+   ]
+  ],
+  "adj_noun": [
+   [
+    "etxe handi bat",
+    "etxe txiki bat",
+    "txakur handi bat"
+   ],
+   [
+    "oihal gorri bat",
+    "oihal zuri bat",
+    "arrain gorri bat"
+   ]
+  ],
+  "dem_noun": [
+   [
+    "zuhaitz hau",
+    "zuhaitz hura",
+    "txakur hau"
+   ],
+   [
+    "etxe hau",
+    "etxe hura",
+    "haur hau"
+   ]
+  ],
+  "poss_noun": [
+   [
+    "nekazariaren soroa",
+    "haurraren soroa",
+    "nekazariaren etxea"
+   ],
+   [
+    "buruzagiaren txakurra",
+    "emakumearen txakurra",
+    "buruzagiaren etxea"
+   ]
+  ],
+  "subj_verb": [
+   [
+    "txakurrak lo egin zuen",
+    "haurrak lo egin zuen",
+    "txakurrak korrika egin zuen"
+   ],
+   [
+    "euria erori zen",
+    "fruta erori zen",
+    "euria gelditu zen"
+   ]
+  ],
+  "obj_verb": [
+   [
+    "emakumeak arroza egosi zuen",
+    "emakumeak arraina egosi zuen",
+    "emakumeak arroza jan zuen"
+   ],
+   [
+    "mutilak txakurra ikusi zuen",
+    "mutilak txoria ikusi zuen",
+    "mutilak txakurrari jaten eman zion"
+   ]
+  ],
+  "adposition": [
+   [
+    "etxean",
+    "etxearen azpian",
+    "itsasontzian"
+   ],
+   [
+    "nire lagunarekin",
+    "nire lagunik gabe",
+    "nire amarekin"
+   ]
+  ]
+ },
+ "_crosscheck": {
+  "Spanish": {
+   "claude_aligned": 14,
+   "gemma_aligned": 13,
+   "both_aligned": 13,
+   "same_order": 13
+  },
+  "Finnish": {
+   "claude_aligned": 12,
+   "gemma_aligned": 12,
+   "both_aligned": 12,
+   "same_order": 12
+  },
+  "Turkish": {
+   "claude_aligned": 11,
+   "gemma_aligned": 11,
+   "both_aligned": 11,
+   "same_order": 11
+  },
+  "Basque": {
+   "claude_aligned": 12,
+   "gemma_aligned": 6,
+   "both_aligned": 6,
+   "same_order": 6
+  }
+ }
+}

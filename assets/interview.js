@@ -1,7 +1,7 @@
 // Document a language: the interviewer. One screen at a time (choose → mode → question/story → update → …),
 // with a persistent panel of what has been learned. All numbers shown come from the live model state.
-import { Model, CL, H, credit, tokenize, mulberry32, alignPair } from "./engine.js?v=20261201a";
-import { $, esc, pct, DATA, NAME, HYP, Q, PAIRS, EXAMPLE, exampleOf, orderText, hypName, hypShort, tex, f2, f3 } from "./common.js?v=20261201a";
+import { Model, CL, H, credit, tokenize, mulberry32, alignPair } from "./engine.js?v=20261201c";
+import { $, esc, pct, DATA, NAME, HYP, Q, PAIRS, EXAMPLE, exampleOf, orderText, hypName, hypShort, tex, f2, f3 } from "./common.js?v=20261201c";
 
 const MYSTERY_POOL = ["Wolof", "Finnish", "Spanish", "Basque", "English", "Turkish"];
 const PRIOR_TEXT = { family: "Typical of its language family (Grambank)", global: "Typical of the world’s languages (Grambank)", joint: "Typical of the world’s languages, with correlated patterns (Grambank)", uniform: "Nothing: every hypothesis equally likely" };
@@ -26,7 +26,7 @@ export function startSession(opts = {}) {
   const base = Ld || D().live;
   const model = new Model(D().properties, base.betas, base.priors[priorKind === "joint" ? "global" : priorKind], priorKind === "joint" ? base.joint : null, lab[3]);
   S = { kind, lang, priorKind, priorKinds, labels: lab[0], labOpts, epsTrue: lab[2], epsModel: lab[3], model, rng: mulberry32(20261130),
-    vocab: new Map(), tokens: 0, used: new Set(), poolPtr: 0, qVariant: {}, skip: new Set(), qn: 0, history: [], lexicon: [],
+    vocab: new Map(), tokens: 0, used: new Set(), poolPtr: 0, qVariant: {}, phraseUsed: {}, skip: new Set(), qn: 0, history: [], lexicon: [],
     hist: [model.totalH()], lastKey: null, revealed: false, story: { idx: 0, pos: 0, obs: 0 }, mode: opts.mode || null, view: null };
   if (kind !== "live") {
     const ref = new Model(D().properties, Ld.betas, Ld.priors[priorKind === "joint" ? "global" : priorKind], null, 0);
@@ -45,7 +45,10 @@ function fillSettings() {
 function sessionName() { return S.kind === "live" ? "Your language" : S.kind === "mystery" && !S.revealed ? "Mystery language" : S.lang; }
 function addText(t) { const toks = tokenize(t); let fresh = 0; for (const w of toks) { if (!S.vocab.has(w)) fresh++; S.vocab.set(w, (S.vocab.get(w) || 0) + 1); } S.tokens += toks.length; return { toks, fresh }; }
 function label(o) { if (!S.epsTrue) return [o, false]; const f = S.rng() < S.epsTrue; return [f ? 1 - o : o, f]; }
-function answerable(key) { if (S.kind === "live") return true; const Ld = L(); return Ld.pool.some((it, i) => !S.used.has(i) && it.obs.some(o => o[0] === key)); }
+// demo languages answer from machine-translated contrastive phrases first (2 sets per pattern), then from corpus examples
+const phrasesFor = () => S.kind !== "live" && DATA.PH[S.lang] || null;
+const phraseLeft = key => { const ph = phrasesFor(); return ph ? (S.phraseUsed[key] || 0) < ph[key].length : false; };
+function answerable(key) { if (S.kind === "live") return true; if (phraseLeft(key)) return true; const Ld = L(); return Ld.pool.some((it, i) => !S.used.has(i) && it.obs.some(o => o[0] === key)); }
 
 // expected-information-gain details for one pattern
 function look(key) {
@@ -61,11 +64,11 @@ function candidates() { return D().properties.map(p => look(p.key)).sort((a, b) 
 function snap() {
   const M = S.model;
   return { cnt: JSON.parse(JSON.stringify(M.cnt)), vocab: new Map(S.vocab), tokens: S.tokens, used: new Set(S.used), poolPtr: S.poolPtr,
-    qVariant: { ...S.qVariant }, lexicon: S.lexicon.slice(), hist: S.hist.slice(), qn: S.qn, lastKey: S.lastKey, rng: S.rngState, view: JSON.parse(JSON.stringify(S.view)) };
+    qVariant: { ...S.qVariant }, phraseUsed: { ...S.phraseUsed }, lexicon: S.lexicon.slice(), hist: S.hist.slice(), qn: S.qn, lastKey: S.lastKey, rng: S.rngState, view: JSON.parse(JSON.stringify(S.view)) };
 }
 function restore(sn) {
   const M = S.model; M.cnt = JSON.parse(JSON.stringify(sn.cnt)); M.ver += 1000; M.eff = null;
-  Object.assign(S, { vocab: new Map(sn.vocab), tokens: sn.tokens, used: new Set(sn.used), poolPtr: sn.poolPtr, qVariant: { ...sn.qVariant }, lexicon: sn.lexicon.slice(), hist: sn.hist.slice(), qn: sn.qn, lastKey: sn.lastKey });
+  Object.assign(S, { vocab: new Map(sn.vocab), tokens: sn.tokens, used: new Set(sn.used), poolPtr: sn.poolPtr, qVariant: { ...sn.qVariant }, phraseUsed: { ...sn.phraseUsed }, lexicon: sn.lexicon.slice(), hist: sn.hist.slice(), qn: sn.qn, lastKey: sn.lastKey });
   S.view = JSON.parse(JSON.stringify(sn.view)); S.skip.clear();
 }
 
@@ -77,7 +80,8 @@ function nextQuestion() {
   S.qn++;
   const key = top.key;
   if (S.kind === "live") { const sets = PAIRS[key]; S.view = { type: "q", key, eig: top.eig, setIdx: (S.qVariant[key] || 0) % sets.length, step: 0, answers: ["", "", ""], phase: "ask", qn: S.qn }; }
-  else S.view = { type: "q", key, eig: top.eig, v: (S.qVariant[key] || 0) % 3, phase: "ask", qn: S.qn };
+  else if (phraseLeft(key)) S.view = { type: "q", key, eig: top.eig, src: "phrases", setIdx: S.phraseUsed[key] || 0, phase: "ask", qn: S.qn };
+  else S.view = { type: "q", key, eig: top.eig, src: "corpus", v: (S.qVariant[key] || 0) % 3, phase: "ask", qn: S.qn };
   S.history.push(snap());
 }
 function record(key, outcome, meta) {
@@ -90,7 +94,19 @@ function record(key, outcome, meta) {
   const next = candidates()[0];
   return { key, outcome, before, after, prior, k, m, lik, eigExp: la.eig, pOutcome: outcome === 1 ? la.pA : 1 - la.pA, hBefore: H(before), hAfter: H(after), moved, next, eps: S.epsModel, ...meta };
 }
+function askPhrases() {
+  const v = S.view, tr = phrasesFor()[v.key][v.setIdx], set = PAIRS[v.key][v.setIdx];
+  S.phraseUsed[v.key] = (S.phraseUsed[v.key] || 0) + 1;
+  for (const t of tr) addText(t);
+  const a = alignPair(tr);
+  v.tr = tr; v.align = a; v.phase = "answered";
+  if (!a.ok) { v.upd = null; return; }
+  const [y, flip] = label(a.order);
+  S.lexicon.push([a.b[a.dep], set.g[0]], [a.b[a.head], set.g[1]]);
+  v.flip = flip; v.upd = record(v.key, y, { source: "phrases", flip });
+}
 function askDemo() {
+  if (S.view.src === "phrases") return askPhrases();
   const v = S.view, Ld = L(); let found = -1;
   for (let j = 0; j < Ld.pool.length; j++) { const i = (S.poolPtr + j) % Ld.pool.length; if (!S.used.has(i) && Ld.pool[i].obs.some(o => o[0] === v.key)) { found = i; break; } }
   if (found < 0) { S.skip.add(v.key); nextQuestion(); return; }
@@ -191,12 +207,34 @@ function hl(text, ob) {
   t = t.replace(re(ob[2]), `$1<mark>$2</mark>`); t = t.replace(re(ob[3]), `$1<mark class="h">$2</mark>`); return t;
 }
 
+function renderPhraseQ() {
+  const v = S.view, key = v.key, set = PAIRS[key][v.setIdx];
+  let html = `<p class="q-num">Question ${String(v.qn).padStart(2, "0")} <span>· ${NAME[key]} order</span></p>
+    <h1 class="q">How would you say “${esc(set.p[0][0])}”?</h1><p class="q-pic" aria-hidden="true">${set.p[0][1]}</p>`;
+  if (v.phase === "ask") {
+    html += `<p class="q-sub">Then two variations, each changing one word: “${esc(set.p[1][0])}” and “${esc(set.p[2][0])}”. The simulated speaker answers with a machine translation. Comparing the three answers shows which word means what, without the model knowing the language.</p>
+      <div class="go row"><button class="btn" data-a="hear" data-focus>Hear the speaker’s answers <kbd>↵</kbd></button></div>${whyBlock(v)}${navRow(`<button class="link" data-a="skip">Skip this question</button>`)}`;
+  } else {
+    const a = v.align, b = a.b || [];
+    html += `<p class="who">Speaker’s answers (machine translation, not checked by a speaker)</p>
+      <table class="tbl pairs"><tbody>${set.p.map((p, i) => `<tr><td class="fine">${esc(p[0])}</td><td class="said-sm">${i === 0 && a.ok ? b.map((w, j) => j === a.dep ? `<mark>${esc(w)}</mark>` : j === a.head ? `<mark class="h">${esc(w)}</mark>` : esc(w)).join(" ") : esc(v.tr[i])}</td></tr>`).join("")}</tbody></table>`;
+    if (a.ok) {
+      html += `<p class="prov">Comparison: “${esc(b[a.dep])}” changed when ${set.g[0]} became ${set.g[2]}, so it means “${set.g[0]}”; “${esc(b[a.head])}” changed when ${set.g[1]} became ${set.g[3]}, so it means “${set.g[1]}”. ${v.flip ? `<span class="flag">The recorded order was then flipped by a simulated labelling error.</span>` : ""} In a real session the speaker would confirm this.</p>${updateBlock(v.upd)}`;
+    } else {
+      html += `<div class="update"><p>Nothing recorded for this question.</p><p class="fine">${a.reason === "oneword" || a.reason === "nochange" ? "The answers do not separate into a word for each meaning. The language may put both meanings into one word (for example with a case ending), or the translation used different words." : "The changed words could not be lined up, so the order is unclear."} A documenter would follow up with the speaker; here the model moves on.</p></div>`;
+    }
+    html += `<div class="go row"><button class="btn" data-a="continue" data-focus>Continue <kbd>↵</kbd></button></div>${navRow()}`;
+  }
+  stage().innerHTML = html;
+}
+
 function renderDemoQ() {
+  if (S.view.src === "phrases") return renderPhraseQ();
   const v = S.view, key = v.key;
   let html = `<p class="q-num">Question ${String(v.qn).padStart(2, "0")} <span>· ${NAME[key]} order</span></p>
     <h1 class="q">Could you say a sentence with ${EXAMPLE[key]}?</h1><p class="q-sub" style="margin-bottom:14px">For example, “${esc(exampleOf(key, v.v))}”.</p><p class="q-pic" aria-hidden="true">${Q[key].pic[v.v]}</p>`;
   if (v.phase === "ask") {
-    html += `<p class="q-sub">The speaker here is simulated, and cannot translate the example. They answer with a real sentence from held-out ${S.kind === "mystery" ? "" : esc(S.lang) + " "}text that contains this kind of phrase. Only the order of its two marked words is recorded.</p>
+    html += `<p class="q-sub">${phrasesFor() ? "The translated phrases for this pattern are used up, so the simulated speaker now answers" : S.lang === "Wolof" ? "No reliable machine translation exists for this language, so the simulated speaker answers" : "The simulated speaker answers"} with a real sentence from held-out text that contains this kind of phrase. It is not a translation of the example; only the order of its two marked words is recorded.</p>
       <div class="go row"><button class="btn" data-a="hear" data-focus>Hear the speaker’s answer <kbd>↵</kbd></button></div>${whyBlock(v)}${navRow(`<button class="link" data-a="skip">Skip this question</button>`)}`;
   } else {
     html += `<p class="who">Speaker’s example (a held-out sentence, not a translation)</p><p class="said">${hl(v.text, v.ob)}</p>
@@ -328,16 +366,30 @@ function renderPanel() {
   $("#cObs").textContent = M ? M.nObs() : 0;
   $("#cTypes").textContent = S ? S.vocab.size : 0;
   $("#cTokens").textContent = `of ${S ? S.tokens : 0} words recorded`;
-  if (!M) { $("#pats").innerHTML = `<li class="fine">Choose a language to begin.</li>`; $("#uNow").textContent = "–"; $("#uWas").textContent = ""; return; }
-  const showRef = S.kind === "named" || S.revealed;
+  if (!M) { $("#pats").innerHTML = `<li class="fine">Choose a language to begin.</li>`; $("#uChart").innerHTML = ""; return; }
+  const showRef = S.kind === "named" || S.revealed, cur = S.view?.type === "q" ? S.view.key : null;
   $("#pats").innerHTML = D().properties.map(p => {
-    const post = M.post(p.key), i = post.indexOf(Math.max(...post));
-    const mk = showRef && S.own[p.key] >= 0 ? (credit(post, S.own[p.key]) ? ` <span class="ok" title="matches the full treebank">✓</span>` : ` <span class="no" title="does not match the full treebank">✗</span>`) : "";
-    return `<li class="${p.key === S.lastKey ? "just" : ""}"><span class="nm">${NAME[p.key]}${mk}</span><span class="p">${pct(post[i])}</span><span class="hyp">${esc(hypName(p.key, i))}</span><span class="bar" aria-hidden="true"><i style="width:${post[i] * 100}%"></i></span></li>`;
+    const x = look(p.key), post = x.post, [a, b] = M.cnt[p.key];
+    const mk = showRef && S.own[p.key] >= 0 ? (credit(post, S.own[p.key]) ? ` <span class="ok" title="leading hypothesis matches the full treebank">✓</span>` : ` <span class="no" title="leading hypothesis does not match the full treebank">✗</span>`) : "";
+    const lab = [hypShort(p.key, 0), hypShort(p.key, 1), "mixed"];
+    return `<li class="${p.key === cur ? "cur" : ""} ${p.key === S.lastKey ? "just" : ""}">
+      <div class="pt-head"><span class="nm">${NAME[p.key]}${mk}</span><span class="hi num">H ${f2(x.h)} · IG <b>${x.eig.toFixed(3)}</b>${x.ok ? "" : " · no data left"}</span></div>
+      <div class="cnt num">${lab[0]}: ${a} · ${lab[1]}: ${b}</div>
+      <div class="stack" role="img" aria-label="${NAME[p.key]}: ${lab.map((l, i) => `${l} ${pct(post[i])}`).join(", ")}">${post.map((q, i) => `<i class="c${i}" style="width:${q * 100}%"></i>`).join("")}</div>
+      <div class="stack-l num">${lab.map((l, i) => `<span>${l} ${post[i].toFixed(2)}</span>`).join("")}</div></li>`;
   }).join("");
-  const h = S.hist[S.hist.length - 1];
-  $("#uNow").textContent = h.toFixed(1);
-  $("#uWas").textContent = S.hist.length > 1 ? `(started at ${S.hist[0].toFixed(1)})` : "";
+  // total uncertainty over responses
+  const hs = S.hist, W = 320, Hh = 110, m = { l: 30, r: 8, t: 8, b: 18 };
+  const hmax = Math.max(...hs), hmin = Math.min(...hs, hmax - .5), n = Math.max(hs.length - 1, 1);
+  const tx = i => m.l + i / n * (W - m.l - m.r), ty = v => m.t + (hmax - v) / Math.max(hmax - hmin, 1e-9) * (Hh - m.t - m.b);
+  const ticks = [hmax, (hmax + hmin) / 2, hmin];
+  $("#uChart").innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Total uncertainty fell from ${hs[0].toFixed(1)} to ${hs[hs.length - 1].toFixed(1)} bits over ${hs.length - 1} responses">
+    ${ticks.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${ty(v)}" y2="${ty(v)}" stroke="#e3e8ee"/><text x="${m.l - 4}" y="${ty(v) + 4}" text-anchor="end" font-size="10" fill="#5b6573">${v.toFixed(1)}</text>`).join("")}
+    <polyline points="${hs.map((v, i) => `${tx(i)},${ty(v)}`).join(" ")}" fill="none" stroke="#0b6e73" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="${tx(hs.length - 1)}" cy="${ty(hs[hs.length - 1])}" r="3.5" fill="#0b6e73"/>
+    <text x="${W - m.r}" y="${Hh - 3}" text-anchor="end" font-size="10" fill="#5b6573">responses: ${hs.length - 1}</text></svg>`;
+  $("#uNow").textContent = hs[hs.length - 1].toFixed(1);
+  $("#uWas").textContent = hs.length > 1 ? `(started at ${hs[0].toFixed(1)})` : "";
 }
 
 // ---------------- actions ----------------

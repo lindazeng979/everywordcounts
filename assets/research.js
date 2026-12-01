@@ -1,7 +1,7 @@
 // Research: Study 1 and Study 2 headline findings, the two relocated demos, supplementary results, figure appendix.
-import { Model, CL, credit, mulberry32, betaQ, tokenize } from "./engine.js?v=20261201a";
-import { lineChart, barChart } from "./charts.js?v=20261201a";
-import { $, esc, pct, DATA, NAME, COL, hypShort, f2 } from "./common.js?v=20261201a";
+import { Model, CL, credit, mulberry32, betaQ, tokenize } from "./engine.js?v=20261201c";
+import { lineChart, barChart } from "./charts.js?v=20261201c";
+import { $, esc, pct, DATA, NAME, COL, hypShort, f2 } from "./common.js?v=20261201c";
 
 const LANGS = ["English", "Spanish", "Finnish", "Turkish", "Basque", "Wolof"];
 const langSel = (id, cur = "Finnish") => `<select id="${id}">${LANGS.map(l => `<option ${l === cur ? "selected" : ""}>${l}</option>`).join("")}</select>`;
@@ -141,7 +141,7 @@ export function initResearch() {
   const langs = LANGS;
   $("#s2Findings").innerHTML = [
     { id: "c-eta", title: "Synthetic text is worth something for words, almost nothing for grammar", stat: "0.2–0.6", statL: "real words per AI word, for covering held-out vocabulary (η)", text: ["We find how many real words give the same held-out coverage as 5,000 AI words, and divide: η = n_eq / 5,000. For vocabulary, η ranged from 0.21 (Wolof) to 0.58 (English), lowest for the lower-resource languages.", "For predicting real part-of-speech sequences, η was at most 0.04."], src: "Figures 13–14 · 6 languages · bars: 95% bootstrap intervals" },
-    { id: "c-ill", title: "An illusion of coverage", stat: "22% vs 50%", statL: "vocabulary that looks missing vs is missing, after adding 5,000 AI words", text: ["Good–Turing, computed on a corpus padded with AI text, reports less missing vocabulary (22%) than with 5,000 real words (33%), yet more is actually missing (50% vs 41%). Repeating the seed makes it look complete (0%) while 65% is missing.", "Uncertainty shrinks faster than error. That is why the documentation demo never counts AI sentences as evidence."], src: "Figure 15 · mean over languages, seed sizes and replicates" },
+    { id: "c-ill", title: "An illusion of coverage", stat: "22% vs 50%", statL: "vocabulary that looks missing vs is missing, after adding 5,000 AI words", text: ["Good–Turing, computed on a corpus padded with AI text, reports less missing vocabulary (22%) than with 5,000 real words (33%), yet more is actually missing (50% vs 41%). Repeating the seed makes it look complete (0%) while 65% is missing.", "Uncertainty shrinks faster than error. That is why the interviewer never counts Study 2’s AI-generated text as evidence."], src: "Figure 15 · mean over languages, seed sizes and replicates" },
   ].map(finding).join("");
   barChart($("#c-eta"), { groups: langs.map(l => ({ label: l, bars: [{ name: "Vocabulary coverage", color: COL.listen, v: eta.tok_cov[l][0], lo: eta.tok_cov[l][1], hi: eta.tok_cov[l][2] }, { name: "Part-of-speech prediction", color: COL.ig, v: eta.pos_xent[l][0], lo: eta.pos_xent[l][1], hi: eta.pos_xent[l][2] }] })), xMax: 1, left: 80, barH: 11, groupGap: 12, fmt: v => v.toFixed(2), xTicks: [0, .5, 1], aria: "Real words per AI word" });
   barChart($("#c-ill"), { groups: [["5,000 real words", "authentic"], ["5,000 AI words", "llm"], ["Seed repeated", "repetition"]].map(([l, k]) => ({ label: l, bars: [{ name: "Looks missing (Good–Turing)", color: COL.random, v: il[k][0] }, { name: "Actually missing (held out)", color: COL.ig, v: il[k][1] }] })), xMax: 1, left: 130, barH: 15, groupGap: 16, xTicks: [0, .5, 1], aria: "Apparent versus actual missing vocabulary" });
