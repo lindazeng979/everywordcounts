@@ -1,5 +1,5 @@
 // Explore languages: map (Equal Earth; Natural Earth land; Grambank/Glottolog coordinates) + searchable list.
-import { $, esc, DATA } from "./common.js";
+import { $, esc, DATA } from "./common.js?v=20261201a";
 
 let sel = null, onDocument = () => {};
 const MODES = "Guided interview and storytelling, with a simulated speaker drawn from held-out treebank text";

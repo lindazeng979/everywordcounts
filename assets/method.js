@@ -1,6 +1,6 @@
 // Methodology: the workflow in order, with equations and worked examples computed from the site's own data and engine.
-import { Model, CL, H, tokenize } from "./engine.js";
-import { $, esc, pct, DATA, NAME, SHORT, tex, f2, f3 } from "./common.js";
+import { Model, CL, H, tokenize } from "./engine.js?v=20261201a";
+import { $, esc, pct, DATA, NAME, SHORT, tex, f2, f3 } from "./common.js?v=20261201a";
 
 const step = (n, title, body) => `<section class="step"><p class="n">Step ${n}</p><h2>${title}</h2>${body}</section>`;
 const eq = s => `<div class="eq">${tex(s, true)}</div>`;

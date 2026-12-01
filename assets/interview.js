@@ -1,7 +1,7 @@
 // Document a language: the interviewer. One screen at a time (choose → mode → question/story → update → …),
 // with a persistent panel of what has been learned. All numbers shown come from the live model state.
-import { Model, CL, H, credit, tokenize, mulberry32, alignPair } from "./engine.js";
-import { $, esc, pct, DATA, NAME, HYP, Q, PAIRS, EXAMPLE, exampleOf, orderText, hypName, hypShort, tex, f2, f3 } from "./common.js";
+import { Model, CL, H, credit, tokenize, mulberry32, alignPair } from "./engine.js?v=20261201a";
+import { $, esc, pct, DATA, NAME, HYP, Q, PAIRS, EXAMPLE, exampleOf, orderText, hypName, hypShort, tex, f2, f3 } from "./common.js?v=20261201a";
 
 const MYSTERY_POOL = ["Wolof", "Finnish", "Spanish", "Basque", "English", "Turkish"];
 const PRIOR_TEXT = { family: "Typical of its language family (Grambank)", global: "Typical of the world’s languages (Grambank)", joint: "Typical of the world’s languages, with correlated patterns (Grambank)", uniform: "Nothing: every hypothesis equally likely" };

@@ -1,7 +1,7 @@
 // Research: Study 1 and Study 2 headline findings, the two relocated demos, supplementary results, figure appendix.
-import { Model, CL, credit, mulberry32, betaQ, tokenize } from "./engine.js";
-import { lineChart, barChart } from "./charts.js";
-import { $, esc, pct, DATA, NAME, COL, hypShort, f2 } from "./common.js";
+import { Model, CL, credit, mulberry32, betaQ, tokenize } from "./engine.js?v=20261201a";
+import { lineChart, barChart } from "./charts.js?v=20261201a";
+import { $, esc, pct, DATA, NAME, COL, hypShort, f2 } from "./common.js?v=20261201a";
 
 const LANGS = ["English", "Spanish", "Finnish", "Turkish", "Basque", "Wolof"];
 const langSel = (id, cur = "Finnish") => `<select id="${id}">${LANGS.map(l => `<option ${l === cur ? "selected" : ""}>${l}</option>`).join("")}</select>`;
