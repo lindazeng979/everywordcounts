@@ -1,11 +1,11 @@
 // The documentation tool: tell a story, see what has been documented, answer the next most useful question.
 // Everything is kept in this browser (localStorage) and can be downloaded as a file.
-import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=26";
-import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=26";
+import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=29";
+import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=29";
 
 const STORE = "linguapreserve";
 let MODEL, GB, LAND, P;
-let ui = { tab: "story", q: null, skipped: [], label: null, saved: null };
+let ui = { tab: "story", q: null, skipped: [], label: null, saved: null, home: false };
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -102,8 +102,10 @@ export function initTool(model, grambank, land) {
   render();
 }
 
+let lastView = null; // focus the text box only when the screen changes, not on every tap within it
 function render() {
-  if (!P.language) return renderStart();
+  if (!P.language || ui.home) return renderStart();
+  const y = window.scrollY;
   const tabs = [["story", "1. Tell a story"], ["documented", "2. What’s documented"], ["discover", "3. Discover more"]];
   $("#tool").innerHTML = `
     <div class="project">
@@ -117,8 +119,15 @@ function render() {
     </div>
     <nav class="tabs">${tabs.map(([id, name]) => `<button data-do="tab" data-tab="${id}" class="${ui.tab === id ? "on" : ""}">${name}</button>`).join("")}</nav>
     <div class="tab-body">${{ story: storyTab, documented: documentedTab, discover: discoverTab }[ui.tab]()}</div>`;
-  const f = $("#tool [autofocus]"); if (f) f.focus();
+  const view = ui.tab + (ui.q ? ":" + ui.q.key + ":" + ui.q.step : "");
+  const f = $("#tool [autofocus]");
+  if (f && view !== lastView) f.focus({ preventScroll: true });
+  lastView = view;
+  window.scrollTo(0, y); // redrawing the tool should not move the page
 }
+
+// the "Every Word Counts" logo goes back to the first screen; the saved record is kept and can be continued
+export function showStart() { if (P && P.language) { ui.home = true; render(); } }
 
 // a world map with a dot for every Grambank language that has coordinates (columns 6, 7 of grambank.json)
 function mapSvg() {
@@ -136,13 +145,13 @@ function markOnMap() {
 }
 
 function renderStart() {
-  $("#tool").innerHTML = `<p class="steps">Collect a story, explore what it reveals about the language, and answer targeted questions designed to maximize information gain. Each new observation updates our understanding and helps determine what to collect next. <a href="#how">Why these steps?</a></p>
-  <div class="start"><div>
+  $("#tool").innerHTML = `<div class="start"><div>
     <h2>Which language are you documenting?</h2>
     <input id="langName" list="langList" class="wide" placeholder="Language name">
     <p class="muted small">If it is one of the ${GB.langs.length.toLocaleString()} languages in <a href="https://grambank.clld.org/" target="_blank" rel="noopener">Grambank</a>, the model starts from what is typical of its language family. Otherwise it starts from what is typical of the world’s languages.</p>
     <p><button class="btn" data-do="start">Start</button></p>
     <p class="muted small">Only document what the speaker has consented to share. All collected data stays in your browser and can be downloaded at any time.</p>
+    ${P.language ? `<p class="muted small">Your ${esc(P.language)} record is still saved in this browser. <button class="link" data-do="continue">Continue documenting ${esc(P.language)}</button></p>` : ""}
   </div><div>
     <figure class="map" id="map">${mapSvg()}</figure>
     <p class="map-note" id="mapNote">Each dot is a language in <a href="https://grambank.clld.org/" target="_blank" rel="noopener">Grambank</a>. Click one to choose it.</p>
@@ -280,10 +289,15 @@ function act(what, el) {
   switch (what) {
     case "start": {
       const name = $("#langName").value.trim(); if (!name) return;
+      if (P.language && name.toLowerCase() === P.language.toLowerCase()) { ui.home = false; break; } // the same language: carry on
+      if (P.language && (P.stories.length || P.answers.length || P.labels.length) &&
+        !confirm(`Start documenting ${name}? The record for ${P.language} will be removed from this browser. Download it first if you want to keep it.`)) return;
       const g = GB.langs.find(l => l[0].toLowerCase() === name.toLowerCase());
+      ui = { tab: "story", q: null, skipped: [], label: null, saved: null, home: false };
       P = { ...empty(), language: g ? g[0] : name, glottocode: g ? g[1] : null, family: g ? g[2] : null, familyId: g ? g[3] : null };
       save(); break;
     }
+    case "continue": ui.home = false; break;
     case "tab": ui.tab = el.dataset.tab; ui.saved = null; break;
     case "save-story": {
       const text = $("#storyText").value.trim(); if (!text) return;
