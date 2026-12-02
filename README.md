@@ -1,4 +1,4 @@
-# LinguaPreserve website
+# Every Word Counts (website)
 
 A static site, no build step.
 

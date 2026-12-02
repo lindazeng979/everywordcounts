@@ -1,7 +1,7 @@
 // The documentation tool: tell a story, see what has been documented, answer the next most useful question.
 // Everything is kept in this browser (localStorage) and can be downloaded as a file.
-import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=4";
-import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=4";
+import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=5";
+import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=5";
 
 const STORE = "linguapreserve";
 let MODEL, GB, P;
@@ -297,7 +297,7 @@ function act(what, el) {
     case "download": {
       const blob = new Blob([JSON.stringify({ format: "linguapreserve", saved: new Date().toISOString(), ...P }, null, 1)], { type: "application/json" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = `${P.language.replace(/\W+/g, "_")}_linguapreserve.json`; a.click();
+      a.href = URL.createObjectURL(blob); a.download = `${P.language.replace(/\W+/g, "_")}_every_word_counts.json`; a.click();
       return;
     }
     case "restart":
