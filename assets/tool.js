@@ -1,7 +1,7 @@
 // The documentation tool: tell a story, see what has been documented, answer the next most useful question.
 // Everything is kept in this browser (localStorage) and can be downloaded as a file.
-import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=13";
-import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=13";
+import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=14";
+import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=14";
 
 const STORE = "linguapreserve";
 let MODEL, GB, LAND, P;
