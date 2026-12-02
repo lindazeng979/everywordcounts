@@ -32,7 +32,8 @@
 
 <section id="entropy" hidden>
   <h2>Entropy demo</h2>
-  <p>A quick way to watch the word-order model learn. Pick one of the 48 languages from the experiments. Each draw takes one real phrase from its Universal Dependencies corpus, such as an adjective with its noun, and Bayes’ theorem updates the beliefs about that pattern. Two collectors draw side by side: one always asks about the pattern with the largest expected information gain, the other picks a pattern at random. The line shows how much uncertainty is left: the entropy H(G | D) of the seven patterns, added up, in bits. The marked words are the two words of the phrase drawn.</p>
+  <p>How much can we learn about a language from just a few observations? Select one of the 48 languages from my experiments and watch how each new observation from its Universal Dependencies corpus updates our beliefs about its grammatical structure through Bayes’ theorem.</p>
+  <p>Compare two approaches to collecting linguistic data: selecting grammatical properties based on expected information gain versus selecting them at random. The graph tracks remaining uncertainty (total posterior entropy across the seven grammatical properties, measured in bits). The highlighted words indicate the grammatical construction observed at each step.</p>
   <div id="sampling-tool"></div>
 </section>
 
