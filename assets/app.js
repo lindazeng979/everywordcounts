@@ -1,6 +1,6 @@
 // Three pages (#document, #puzzle, #how), one shown at a time.
-import { initTool } from "./tool.js?v=14";
-import { initPuzzle } from "./naclo.js?v=14";
+import { initTool } from "./tool.js?v=16";
+import { initPuzzle } from "./naclo.js?v=16";
 
 const PAGES = ["document", "puzzle", "how"];
 
@@ -10,7 +10,7 @@ function show() {
   document.querySelectorAll("header nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + page));
 }
 
-const [model, grambank, land] = await Promise.all(["model", "grambank", "land"].map(n => fetch(`data/${n}.json?v=14`).then(r => r.json())));
+const [model, grambank, land] = await Promise.all(["model", "grambank", "land"].map(n => fetch(`data/${n}.json?v=16`).then(r => r.json())));
 initTool(model, grambank, land);
 initPuzzle();
 window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); });

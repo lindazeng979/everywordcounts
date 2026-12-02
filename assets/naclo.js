@@ -1,6 +1,6 @@
 // Picture puzzle, in the style of NACLO problems: compare answers to pictures to find a marker,
 // then choose the next picture that best separates two hypotheses about what the marker means.
-import { tokenize, entropy } from "./model.js?v=14";
+import { tokenize, entropy } from "./model.js?v=16";
 
 // ---- Assumptions. These are chosen by hand, not measured. Edit them here. ----
 const SLIP = 0.1; // chance an answer goes against what a hypothesis predicts (a slip, a synonym, another way to say it)
