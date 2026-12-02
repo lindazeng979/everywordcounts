@@ -1,7 +1,7 @@
 // Four pages (#document, #entropy, #puzzle, #how), one shown at a time.
-import { initTool, showStart } from "./tool.js?v=29";
-import { initPuzzle } from "./naclo.js?v=29";
-import { initSampling } from "./sampling.js?v=29";
+import { initTool, showStart } from "./tool.js?v=30";
+import { initPuzzle } from "./naclo.js?v=30";
+import { initSampling } from "./sampling.js?v=30";
 
 const PAGES = ["document", "entropy", "puzzle", "how"];
 
@@ -12,10 +12,10 @@ function show() {
   document.querySelectorAll("header nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + page));
 }
 
-const [model, grambank, land, sampling] = await Promise.all(["model", "grambank", "land", "sampling"].map(n => fetch(`data/${n}.json?v=29`).then(r => r.json())));
+const [model, grambank, land, sampling, examples] = await Promise.all(["model", "grambank", "land", "sampling", "sampling_examples"].map(n => fetch(`data/${n}.json?v=30`).then(r => r.json())));
 initTool(model, grambank, land);
 initPuzzle();
-initSampling(sampling, model);
+initSampling(sampling, examples, model);
 document.querySelector(".mark").addEventListener("click", () => { showStart(); setTimeout(() => window.scrollTo(0, 0)); });
 window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); });
 show();

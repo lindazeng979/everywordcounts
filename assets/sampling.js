@@ -3,17 +3,17 @@
 // leave-one-language-out Betas and priors, and the A/B counts in the language's Universal Dependencies treebank.
 // Two collectors run side by side on the same language: one asks about the pattern with the largest expected
 // information gain, the other about a pattern chosen at random. Each draws without replacement from the corpus.
-import { posterior, infoGain, entropy } from "./model.js?v=29";
-import { PATTERNS } from "./text.js?v=29";
+import { posterior, infoGain, entropy } from "./model.js?v=30";
+import { PATTERNS } from "./text.js?v=30";
 
-let D, ORDERS, S, timer = null;
+let D, EX, ORDERS, S, timer = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const PRIOR_NAMES = { world: "Grambank, world-wide", family: "Grambank, same family", uniform: "uniform (1/3 each)" };
 const RUNS = [["eig", "Largest expected information gain"], ["random", "Random pattern"]];
 
-export function initSampling(data, model) {
-  D = data;
+export function initSampling(data, examples, model) {
+  D = data; EX = examples;
   ORDERS = Object.fromEntries(model.properties.map(p => [p.key, [p.A, p.B]]));
   const el = $("#sampling-tool");
   el.addEventListener("click", e => { const b = e.target.closest("[data-do]"); if (b) act(b.dataset.do); });
@@ -31,7 +31,7 @@ function reset() {
   stop();
   const L = D.langs[+$("#smLang").value], kind = $("#smPrior").value;
   const keys = Object.keys(L.props);
-  const fresh = () => ({ counts: Object.fromEntries(keys.map(k => [k, [0, 0]])), left: Object.fromEntries(keys.map(k => [k, L.props[k].n.slice()])), log: [], hist: [] });
+  const fresh = () => ({ counts: Object.fromEntries(keys.map(k => [k, [0, 0]])), left: Object.fromEntries(keys.map(k => [k, L.props[k].n.slice()])), log: [], hist: [], deck: {} });
   S = { L, kind, keys, runs: { eig: fresh(), random: fresh() } };
   for (const r of Object.values(S.runs)) r.hist.push(total(r));
   draw();
@@ -57,7 +57,10 @@ function step(name) {
   const [a, b] = r.left[k];
   const x = Math.random() < a / (a + b) ? 0 : 1; // 0 = order A, 1 = order B
   r.left[k][x]--; r.counts[k][x]++;
-  r.log.push({ k, x, gain });
+  // show a real phrase of that order; go through the stored ones in a shuffled order so none repeats too soon
+  const pool = (EX[S.L.name].ex[k] || [[], []])[x], key = k + x;
+  if (!r.deck[key] || !r.deck[key].length) r.deck[key] = pool.map((_, i) => i).sort(() => Math.random() - 0.5);
+  r.log.push({ k, x, gain, phrase: pool.length ? pool[r.deck[key].pop()] : null });
   r.hist.push(total(r));
 }
 
@@ -93,21 +96,28 @@ function chart() {
   </svg></figure>`;
 }
 
+function phraseHtml(p) {
+  if (!p) return `<span class="muted">(no example text)</span>`;
+  const j = EX[S.L.name].join;
+  return (p.pre ? "… " : "") + p.t.map(([w, m]) => (m ? `<mark>${esc(w)}</mark>` : esc(w))).join(j) + (p.post ? " …" : "");
+}
+
 function draw() {
-  const r = S.runs.eig, rr = S.runs.random, n = r.log.length, last = r.log[n - 1];
+  const r = S.runs.eig, rr = S.runs.random, n = r.log.length;
   const name = k => PATTERNS[k].name;
   const order = (k, x) => ORDERS[k][x];
+  const recent = r.log.slice(-8).reverse();
+  const last = recent[0];
   $("#smOut").innerHTML = `
-    <p class="sm-status">${n ? `${n} example${n === 1 ? "" : "s"} drawn. Last one (information-gain collector): <b>${esc(name(last.k))}</b>, order <b>${order(last.k, last.x)}</b>, chosen because asking about it was expected to remove ${last.gain < 0.005 ? "less than 0.01" : last.gain.toFixed(2)} bits.` : `${esc(S.L.name)} (${esc(S.L.family)}), ${S.keys.length} patterns with enough examples in <i>${esc(S.L.treebank.replace("UD_", "").replace(/_/g, " "))}</i>. Before any example, the uncertainty comes from the prior alone.`}</p>
+    <div class="sm-draws">${n ? recent.map((d, i) => `<div class="sm-draw${i ? "" : " latest"}"><span class="sm-n">${n - i}</span><span class="sm-text">${phraseHtml(d.phrase)}</span><span class="sm-what">${esc(name(d.k))}: ${order(d.k, d.x)}</span></div>`).join("")
+      : `<p class="muted">Press <b>Draw 1 example</b> to hear the first phrase from ${esc(S.L.name)}.</p>`}</div>
     ${chart()}
-    <p class="small muted">Total entropy is the sum of H(G | D) over the patterns: how many yes/no questions’ worth of uncertainty is left about which order each pattern prefers. Leading guess matches the whole corpus: <b>${correct(r)}/${S.keys.length}</b> with information gain, <b>${correct(rr)}/${S.keys.length}</b> at random. A surprising example can push the entropy up for a while.</p>
-    <table class="sm-table"><thead><tr><th>Pattern</th><th>Seen</th><th>Belief (information-gain collector)</th><th>H, bits</th><th>Corpus says</th></tr></thead><tbody>
+    <table class="sm-table"><thead><tr><th>Pattern</th><th>Seen</th><th>Belief</th><th>Entropy</th><th>Whole corpus</th></tr></thead><tbody>
     ${S.keys.map(k => { const p = post(r, k), [a, b] = r.counts[k], ref = S.L.props[k].ref, top = p.indexOf(Math.max(...p));
+      const lab = [order(k, 0), order(k, 1), "both"];
       return `<tr class="${last && last.k === k ? "on" : ""}"><td>${esc(name(k))}</td><td>${order(k, 0)} ${a} · ${order(k, 1)} ${b}</td>
-        <td><div class="bar" title="${order(k, 0)} ${Math.round(100 * p[0])}%, ${order(k, 1)} ${Math.round(100 * p[1])}%, both ${Math.round(100 * p[2])}%"><i class="c0" style="width:${100 * p[0]}%"></i><i class="c1" style="width:${100 * p[1]}%"></i><i class="c2" style="width:${100 * p[2]}%"></i></div>
-        <span class="small muted">${[order(k, 0), order(k, 1), "both"][top]} ${Math.round(100 * p[top])}%</span></td>
-        <td>${entropy(p).toFixed(2)}</td><td>${[order(k, 0), order(k, 1), "both"][ref]}${top === ref ? "" : " <span class=\"prior-only\">✗</span>"}</td></tr>`; }).join("")}
-    </tbody></table>
-    <p class="small muted">Bars: <span class="key c0"></span> first order dominant, <span class="key c1"></span> second order dominant, <span class="key c2"></span> both common. “Corpus says” is the class favoured by every example in the treebank under the same prior. Examples are drawn at random, without replacement, from the treebank’s real counts, so the order you see depends on luck; press Reset to draw again.</p>`;
+        <td><div class="bar" title="${lab[0]} ${Math.round(100 * p[0])}%, ${lab[1]} ${Math.round(100 * p[1])}%, both ${Math.round(100 * p[2])}%"><i class="c0" style="width:${100 * p[0]}%"></i><i class="c1" style="width:${100 * p[1]}%"></i><i class="c2" style="width:${100 * p[2]}%"></i></div>${lab[top]} ${Math.round(100 * p[top])}%</td>
+        <td>${entropy(p).toFixed(2)}</td><td>${lab[ref]}${top === ref ? "" : " <span class=\"prior-only\">✗</span>"}</td></tr>`; }).join("")}
+    </tbody></table>`;
   $("[data-do=play]").textContent = timer ? "Pause" : "Play";
 }

@@ -120,7 +120,13 @@ mark { background: #ffe2d6; color: inherit; padding: 0 3px; border-radius: 2px; 
 .sm-controls label { margin: 0 0 6px; }
 .sm-controls select { display: block; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 6px; background: #fff; font-weight: 400; min-width: 220px; }
 .sm-buttons .btn.quiet { margin-left: 6px; }
-.sm-status { min-height: 3.2em; font-size: 15px; }
+.sm-draws { margin: 18px 0 6px; min-height: 60px; }
+.sm-draw { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--line); color: var(--muted); }
+.sm-draw .sm-text { font: 17px/1.45 var(--display); }
+.sm-draw.latest { color: var(--ink); }
+.sm-draw.latest .sm-text { font-size: 22px; }
+.sm-n { font-size: 14px; text-align: right; }
+.sm-what { font-size: 14px; white-space: nowrap; }
 .sm-chart { max-width: 680px; }
 .sm-chart polyline { fill: none; stroke-width: 2; }
 .sm-chart polyline.eig { stroke: var(--navy); }
@@ -129,11 +135,13 @@ mark { background: #ffe2d6; color: inherit; padding: 0 3px; border-radius: 2px; 
 .sm-chart text.end { fill: var(--ink-2); font-size: 12px; }
 .sm-table td { vertical-align: middle; }
 .sm-table .bar { width: 200px; margin: 4px 0 2px; }
+.sm-table td { font-size: 15px; }
 .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; }
 .key.c0 { background: #2f63b8; } .key.c1 { background: var(--accent); } .key.c2 { background: #a7b0bb; }
 
 @media (max-width: 600px) {
   .sm-table .bar { width: 110px; }
+  .sm-draw { grid-template-columns: 26px 1fr; } .sm-what { grid-column: 2; white-space: normal; }
   .sm-table th:nth-child(2), .sm-table td:nth-child(2) { display: none; }
   .wrap { padding: 0 18px; }
   .hyps > div { grid-template-columns: 1fr 48px; } .hyps .bar { grid-column: 1 / -1; grid-row: 2; }
