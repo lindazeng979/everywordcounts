@@ -1,6 +1,6 @@
 // Picture puzzle, in the style of NACLO problems: compare answers to pictures to find a marker,
 // then choose the next picture that best separates two hypotheses about what the marker means.
-import { tokenize, entropy } from "./model.js?v=24";
+import { tokenize, entropy } from "./model.js?v=26";
 
 // ---- Assumptions. These are chosen by hand, not measured. Edit them here. ----
 const SLIP = 0.1; // chance an answer goes against what a hypothesis predicts (a slip, a synonym, another way to say it)
@@ -63,7 +63,7 @@ function render() {
     el.innerHTML = `<p>Say each picture in a language you know (or make one up). Write what you would say.</p>
       <div class="pz-grid">${FIRST.map(([n, t], i) => `<label>${pic(n, t)}<input id="pz${i}" value="${esc(S.answers[i])}" autocomplete="off" placeholder="${label(n, t)}"></label>`).join("")}</div>
       ${S.error ? `<p class="note">${S.error}</p>` : ""}
-      <p><button class="btn" data-do="compare">Compare</button> <button class="link" data-do="example">Fill in the example (kala / sira)</button></p>`;
+      <p><button class="btn" data-do="compare">Compare</button> <button class="link" data-do="example">Fill in an example from a made-up language (kala / sira)</button></p>`;
     return;
   }
   const options = LATER.filter(([n, t]) => !S.asked.some(a => a.n === n && a.thing === t)).map(([n, t]) => ({ n, t, g: gain(S.post, n) }));
