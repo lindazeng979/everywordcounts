@@ -1,0 +1,291 @@
+// The documentation tool: tell a story, see what has been documented, answer the next most useful question.
+// Everything is kept in this browser (localStorage) and can be downloaded as a file.
+import { infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=3";
+import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=3";
+
+const STORE = "linguapreserve";
+let MODEL, GB, P;
+let ui = { tab: "story", q: null, skipped: [], label: null, saved: null };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pct = x => Math.round(100 * x) + "%";
+
+const empty = () => ({ language: "", glottocode: null, family: null, familyId: null, stories: [], answers: [], labels: [] });
+function save() { localStorage.setItem(STORE, JSON.stringify(P)); }
+
+// ---------- what the record implies ----------
+function counts() {
+  const c = Object.fromEntries(KEYS.map(k => [k, [0, 0]]));
+  for (const x of [...P.answers, ...P.labels]) if (x.order === 0 || x.order === 1) c[x.key][x.order ? 0 : 1]++;
+  return c;
+}
+function vocabulary() {
+  const v = new Map();
+  const texts = [...P.stories.map(s => s.text), ...P.answers.flatMap(a => a.answers)];
+  for (const t of texts) for (const w of tokenize(t)) v.set(w, (v.get(w) || 0) + 1);
+  return v;
+}
+function meanings() {
+  const m = new Map();
+  for (const a of P.answers) if (a.order !== null) { m.set(a.depWord, a.meaning[0]); m.set(a.headWord, a.meaning[1]); }
+  return m;
+}
+// P(G) from Grambank, leaving the language itself out: world-wide counts (+1 each), or the family's counts
+// plus 2 x the world-wide proportions when the family is known (as in pipeline/common.py)
+function priors() {
+  const others = GB.langs.filter(l => l[1] !== P.glottocode);
+  const out = {};
+  GB.keys.forEach((key, j) => {
+    const world = [1, 1, 1], fam = [0, 0, 0];
+    for (const l of others) {
+      const i = "ABb".indexOf(l[5][j]);
+      if (i < 0) continue;
+      world[i]++;
+      if (l[3] === P.familyId) fam[i]++;
+    }
+    const zw = world[0] + world[1] + world[2];
+    const p = P.familyId ? fam.map((x, i) => x + 2 * world[i] / zw) : world;
+    const z = p[0] + p[1] + p[2];
+    out[key] = p.map(x => x / z);
+  });
+  return out;
+}
+const familySize = () => GB.langs.filter(l => l[3] === P.familyId && l[1] !== P.glottocode).length;
+
+function beliefs() {
+  const pr = priors(), c = counts();
+  return Object.fromEntries(KEYS.map(k => [k, { prior: pr[k], k: c[k][0], m: c[k][1], ...infoGain(pr[k], MODEL.betas, ...c[k]) }]));
+}
+
+// ---------- rendering ----------
+export function initTool(model, grambank) {
+  MODEL = model; GB = grambank;
+  P = JSON.parse(localStorage.getItem(STORE) || "null") || empty();
+  $("#langList").innerHTML = GB.langs.map(l => `<option value="${esc(l[0])}">${esc(l[2])}, ${esc(l[4])}</option>`).join("");
+  $("#tool").addEventListener("click", e => { const b = e.target.closest("[data-do]"); if (b) act(b.dataset.do, b); });
+  $("#tool").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "answer") { e.preventDefault(); act("next-phrase"); } });
+  $("#tool").addEventListener("change", e => { if (e.target.id === "openFile") openFile(e.target.files[0]); if (e.target.id === "labelKey") { ui.label.key = e.target.value; ui.label.pick = []; render(); } });
+  render();
+}
+
+function render() {
+  if (!P.language) return renderStart();
+  const tabs = [["story", "Tell a story"], ["documented", "What’s documented"], ["discover", "Discover more"]];
+  $("#tool").innerHTML = `
+    <div class="project">
+      <div><b>${esc(P.language)}</b> <span class="muted">${P.familyId ? `· ${esc(P.family)} family (Grambank)` : "· not in Grambank"}</span></div>
+      <div class="project-actions">
+        <span class="muted">Saved in this browser</span>
+        <button class="link" data-do="download">Download data</button>
+        <label class="link">Open a file<input type="file" id="openFile" accept=".json" hidden></label>
+        <button class="link" data-do="restart">Start a new language</button>
+      </div>
+    </div>
+    <nav class="tabs">${tabs.map(([id, name]) => `<button data-do="tab" data-tab="${id}" class="${ui.tab === id ? "on" : ""}">${name}</button>`).join("")}</nav>
+    <div class="tab-body">${{ story: storyTab, documented: documentedTab, discover: discoverTab }[ui.tab]()}</div>`;
+  const f = $("#tool [autofocus]"); if (f) f.focus();
+}
+
+function renderStart() {
+  $("#tool").innerHTML = `
+    <h2>Which language are you documenting?</h2>
+    <p>Type its name. If it is one of the ${GB.langs.length.toLocaleString()} languages in Grambank, the model starts from what is typical of its language family. Otherwise it starts from what is typical of the world’s languages.</p>
+    <input id="langName" list="langList" class="wide" placeholder="Language name" autofocus>
+    <p><button class="btn" data-do="start">Start</button></p>
+    <p class="muted small">Please record only what the speaker has agreed to share. Nothing is sent anywhere: the record stays in this browser until you download it.</p>`;
+}
+
+function storyTab() {
+  const n = P.stories.length;
+  return `
+    <h2>Tell a story</h2>
+    <p>Write a story in ${esc(P.language)} the way you would tell it. Spelling does not need to be standard. A translation is optional: words are counted without one.</p>
+    <p class="muted small">Ideas: ${STORY_PROMPTS.join(" · ")}</p>
+    <label for="storyText">Story in ${esc(P.language)}</label>
+    <textarea id="storyText" rows="7" autofocus></textarea>
+    <label for="storyTr">Translation (optional)</label>
+    <textarea id="storyTr" rows="3"></textarea>
+    <p><button class="btn" data-do="save-story">Save story</button></p>
+    ${ui.saved ? `<p class="note">Saved: ${ui.saved.words} words, including ${ui.saved.fresh} different words not recorded before.</p>` : ""}
+    ${n ? `<h3>Saved stories (${n})</h3>${P.stories.map((s, i) => storyItem(s, i)).join("")}` : ""}`;
+}
+
+function storyItem(s, i) {
+  const words = tokenize(s.text), L = ui.label && ui.label.story === i ? ui.label : null;
+  let labelTool = `<button class="link" data-do="label-start" data-i="${i}">Mark a phrase in this story</button>`;
+  if (L) {
+    const p = PATTERNS[L.key], want = L.pick.length ? p.second : p.first;
+    labelTool = `<div class="labeller">
+      <p>Only you know which words are which, so the tool never guesses. Choose a kind of phrase, then tap its two words.</p>
+      <select id="labelKey">${KEYS.map(k => `<option value="${k}" ${k === L.key ? "selected" : ""}>${PATTERNS[k].name} (like “${PATTERNS[k].example}”)</option>`).join("")}</select>
+      <p>Tap <b>${want}</b>:</p>
+      <div class="chips">${words.map((w, j) => `<button data-do="label-pick" data-j="${j}" class="${L.pick.includes(j) ? "on" : ""}">${esc(w)}</button>`).join("")}</div>
+      ${L.done ? `<p class="note">${L.done}</p>` : ""}
+      <button class="link" data-do="label-stop">Done</button></div>`;
+  }
+  return `<details class="story" ${L ? "open" : ""}><summary>Story ${i + 1} · ${words.length} words${s.translation ? " · translated" : ""}</summary>
+    <p class="original">${esc(s.text)}</p>${s.translation ? `<p class="translation">${esc(s.translation)}</p>` : ""}${labelTool}</details>`;
+}
+
+function documentedTab() {
+  const v = vocabulary(), gt = goodTuring(v), mean = meanings(), b = beliefs();
+  const words = [...v.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+  return `
+    <h2>What has been documented</h2>
+    <h3>Vocabulary</h3>
+    <div class="stats">
+      <div><b>${gt.n}</b>words recorded</div><div><b>${v.size}</b>different words</div>
+      <div><b>${gt.n1}</b>heard only once</div><div><b>${gt.n ? pct(gt.p) : "–"}</b>chance the next word is new</div>
+    </div>
+    <p class="small">The last number is the Good–Turing estimate: words heard once ÷ words recorded = ${gt.n1} ÷ ${gt.n}. It is the chance that the <i>next</i> word a speaker says has not been recorded yet. It is not the share of the language’s vocabulary that is still missing, which is far larger. It assumes words arrive independently; in real stories words cluster, so the true chance is usually higher.</p>
+    ${words.length ? `<table class="vocab"><thead><tr><th>Word</th><th>Times</th><th>Meaning, if an answer showed it</th></tr></thead><tbody>
+      ${words.slice(0, 300).map(([w, c]) => `<tr><td>${esc(w)}</td><td>${c}</td><td>${esc(mean.get(w) || "")}</td></tr>`).join("")}</tbody></table>
+      ${words.length > 300 ? `<p class="muted small">and ${words.length - 300} more (all are in the downloaded file)</p>` : ""}` : `<p class="muted">No words yet. Tell a story or answer a question.</p>`}
+    <h3>Word order</h3>
+    <p class="small">For each pattern, the model weighs three possibilities. Bars show how likely each one is now (blue: before, orange: after, grey: both common). “Uncertainty” is the entropy in bits; 1.58 means no idea at all, 0 means certain.</p>
+    ${KEYS.map(k => grammarRow(k, b[k])).join("")}`;
+}
+
+function grammarRow(key, x) {
+  const top = x.post.indexOf(Math.max(...x.post)), n = x.k + x.m;
+  const source = n ? `Based on ${n} example${n > 1 ? "s" : ""} you gave (${x.k} before, ${x.m} after) and the starting belief.`
+    : `<span class="prior-only">Starting belief only</span>: no answers yet. This comes from Grambank (${P.familyId ? `${familySize()} other ${esc(P.family)} languages` : "the world’s languages"}), not from ${esc(P.language)}.`;
+  return `<div class="pattern">
+    <div class="pattern-head"><b>${PATTERNS[key].name}</b> <span class="muted">like “${PATTERNS[key].example}”</span></div>
+    <div>Most likely: ${hypothesis(key, top)} (${pct(x.post[top])}) · uncertainty ${x.h.toFixed(2)} bits</div>
+    <div class="bar">${x.post.map((p, i) => `<i class="c${i}" style="width:${100 * p}%"></i>`).join("")}</div>
+    <div class="muted small">${source}</div></div>`;
+}
+
+function discoverTab() {
+  const b = beliefs();
+  if (!ui.q) {
+    const ranked = KEYS.filter(k => !ui.skipped.includes(k)).sort((x, y) => b[y].gain - b[x].gain);
+    const key = ranked[0] || KEYS[0];
+    const set = P.answers.filter(a => a.key === key).length % QUESTIONS[key].length;
+    ui.q = { key, set, step: 0, answers: ["", "", ""], phase: "ask" };
+  }
+  const q = ui.q, Q = QUESTIONS[q.key][q.set], p = PATTERNS[q.key], x = b[q.key];
+  let html = `<h2>Discover more</h2>`;
+  if (ui.last) html += updateNote(ui.last);
+  html += `<p>Suggested next: <b>${p.name}</b>. Of the seven patterns, an answer here is expected to remove the most uncertainty (${x.gain.toFixed(2)} bits).</p>
+    ${whyTable(b, q.key)}`;
+  if (q.phase === "ask") {
+    html += `<div class="question"><div class="pic">${Q.pics[q.step]}</div>
+      <label for="answer">How do you say <b>“${esc(Q.phrases[q.step])}”</b> in ${esc(P.language)}? <span class="muted">(${q.step + 1} of 3)</span></label>
+      <input id="answer" class="wide" value="${esc(q.answers[q.step])}" autocomplete="off" autofocus>
+      <p class="muted small">${q.step === 0 ? "Three short phrases, each changing one thing. Comparing them shows which word means what." : `Same as the first phrase, with one thing changed.`}</p>
+      <p><button class="btn" data-do="next-phrase">${q.step < 2 ? "Next" : "Compare my answers"}</button>
+      <button class="link" data-do="skip">Skip this question</button></p></div>`;
+  } else if (q.phase === "confirm") {
+    const c = q.cmp, w = c.words;
+    html += `<div class="question"><p class="said">${w.map((t, i) => (i === c.dep || i === c.head ? `<mark>${esc(t)}</mark>` : esc(t))).join(" ")}</p>
+      <p>It looks like “${esc(w[c.dep])}” means <i>${Q.meaning[0]}</i> and “${esc(w[c.head])}” means <i>${Q.meaning[1]}</i>.
+      So ${p.first} comes <b>${c.order ? "before" : "after"}</b> ${p.second}. Is that right?</p>
+      <p><button class="btn" data-do="confirm">Yes, record it</button> <button class="btn quiet" data-do="choose">No, I’ll choose the words</button></p></div>`;
+  } else if (q.phase === "choose") {
+    const w = tokenize(q.answers[0]);
+    html += `<div class="question"><p>Your answer to “${esc(Q.phrases[0])}”: tap the word for <b>${q.pick.length ? Q.meaning[1] : Q.meaning[0]}</b>.</p>
+      <div class="chips">${w.map((t, j) => `<button data-do="pick" data-j="${j}" class="${q.pick.includes(j) ? "on" : ""}">${esc(t)}</button>`).join("")}</div>
+      <p><button class="link" data-do="one-word">Both meanings are in one word</button> <button class="link" data-do="skip">Skip this question</button></p></div>`;
+  }
+  return html;
+}
+
+function whyTable(b, chosen) {
+  return `<details class="why"><summary>How was this chosen?</summary>
+    <p class="small">For each pattern: H is the uncertainty now. P(before) is the chance the next answer puts ${"the first word"} first, from the law of total probability. The expected uncertainty afterwards averages the two possible outcomes. The expected gain is the difference: H − [P(before)·H(if before) + P(after)·H(if after)].</p>
+    <table><thead><tr><th>Pattern</th><th>H now</th><th>P(before)</th><th>Expected H after</th><th>Expected gain</th></tr></thead><tbody>
+    ${KEYS.map(k => { const x = b[k]; return `<tr class="${k === chosen ? "on" : ""}"><td>${PATTERNS[k].name}</td><td>${x.h.toFixed(3)}</td><td>${x.pA.toFixed(2)}</td><td>${(x.pA * x.hA + (1 - x.pA) * x.hB).toFixed(3)}</td><td>${x.gain.toFixed(3)}</td></tr>`; }).join("")}
+    </tbody></table></details>`;
+}
+
+function updateNote(u) {
+  if (u.order === null) return `<p class="note">Recorded that “${esc(u.phrase)}” is said as one word, so there is no word order to count. The answer is still saved.</p>`;
+  const top = u.after.indexOf(Math.max(...u.after));
+  return `<p class="note">Recorded: ${PATTERNS[u.key].first} ${u.order ? "before" : "after"} ${PATTERNS[u.key].second}.
+    The chance that ${hypothesis(u.key, top)} went from ${pct(u.before[top])} to ${pct(u.after[top])};
+    uncertainty went from ${entropy(u.before).toFixed(2)} to ${entropy(u.after).toFixed(2)} bits (expected drop ${u.expected.toFixed(2)}).</p>`;
+}
+
+// ---------- actions ----------
+function record(order, depWord, headWord) {
+  const q = ui.q, before = beliefs()[q.key];
+  P.answers.push({ key: q.key, phrases: QUESTIONS[q.key][q.set].phrases, answers: q.answers.slice(), meaning: QUESTIONS[q.key][q.set].meaning,
+    depWord, headWord, order, at: new Date().toISOString() });
+  save();
+  ui.last = { key: q.key, order, phrase: QUESTIONS[q.key][q.set].phrases[0], before: before.post, after: beliefs()[q.key].post, expected: before.gain };
+  ui.q = null; ui.skipped = [];
+}
+
+function act(what, el) {
+  const q = ui.q;
+  switch (what) {
+    case "start": {
+      const name = $("#langName").value.trim(); if (!name) return;
+      const g = GB.langs.find(l => l[0].toLowerCase() === name.toLowerCase());
+      P = { ...empty(), language: g ? g[0] : name, glottocode: g ? g[1] : null, family: g ? g[2] : null, familyId: g ? g[3] : null };
+      save(); break;
+    }
+    case "tab": ui.tab = el.dataset.tab; ui.saved = null; break;
+    case "save-story": {
+      const text = $("#storyText").value.trim(); if (!text) return;
+      const known = vocabulary(), words = tokenize(text);
+      P.stories.push({ text, translation: $("#storyTr").value.trim(), at: new Date().toISOString() });
+      save();
+      ui.saved = { words: words.length, fresh: new Set(words.filter(w => !known.has(w))).size }; break;
+    }
+    case "label-start": ui.label = { story: +el.dataset.i, key: "adj_noun", pick: [] }; break;
+    case "label-stop": ui.label = null; break;
+    case "label-pick": {
+      const L = ui.label; L.pick.push(+el.dataset.j);
+      if (L.pick.length === 2) {
+        const [a, b] = L.pick, w = tokenize(P.stories[L.story].text);
+        P.labels.push({ story: L.story, key: L.key, depWord: w[a], headWord: w[b], order: a < b ? 1 : 0, at: new Date().toISOString() });
+        save();
+        L.done = `Recorded “${w[a]} … ${w[b]}”: ${PATTERNS[L.key].first} ${a < b ? "before" : "after"} ${PATTERNS[L.key].second}.`;
+        L.pick = [];
+      }
+      break;
+    }
+    case "next-phrase": {
+      const val = $("#answer").value.trim(); if (!val) return;
+      q.answers[q.step] = val;
+      if (q.step < 2) { q.step++; break; }
+      q.cmp = compareAnswers(q.answers);
+      q.phase = q.cmp.ok ? "confirm" : "choose"; q.pick = []; break;
+    }
+    case "confirm": record(q.cmp.order, q.cmp.words[q.cmp.dep], q.cmp.words[q.cmp.head]); break;
+    case "choose": q.phase = "choose"; q.pick = []; break;
+    case "pick": {
+      q.pick.push(+el.dataset.j);
+      if (q.pick.length === 2) { const w = tokenize(q.answers[0]); record(q.pick[0] < q.pick[1] ? 1 : 0, w[q.pick[0]], w[q.pick[1]]); }
+      break;
+    }
+    case "one-word": record(null, null, null); break;
+    case "skip": ui.skipped.push(q.key); ui.q = null; ui.last = null; break;
+    case "download": {
+      const blob = new Blob([JSON.stringify({ format: "linguapreserve", saved: new Date().toISOString(), ...P }, null, 1)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = `${P.language.replace(/\W+/g, "_")}_linguapreserve.json`; a.click();
+      return;
+    }
+    case "restart":
+      if (!confirm("Start a new language? The current record will be removed from this browser. Download it first if you want to keep it.")) return;
+      P = empty(); ui = { tab: "story", q: null, skipped: [], label: null, saved: null }; save(); break;
+    default: return;
+  }
+  render();
+}
+
+function openFile(file) {
+  if (!file) return;
+  if (!confirm("Replace the record in this browser with this file?")) return;
+  file.text().then(t => {
+    const d = JSON.parse(t);
+    P = { ...empty(), ...d }; delete P.format; delete P.saved;
+    ui = { tab: "documented", q: null, skipped: [], label: null, saved: null };
+    save(); render();
+  });
+}

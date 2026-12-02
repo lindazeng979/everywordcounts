@@ -1,0 +1,58 @@
+{
+ "classes": [
+  "A",
+  "B",
+  "both"
+ ],
+ "properties": [
+  {
+   "key": "adj_noun",
+   "A": "Adj-N",
+   "B": "N-Adj"
+  },
+  {
+   "key": "num_noun",
+   "A": "Num-N",
+   "B": "N-Num"
+  },
+  {
+   "key": "dem_noun",
+   "A": "Dem-N",
+   "B": "N-Dem"
+  },
+  {
+   "key": "poss_noun",
+   "A": "Possr-Possd",
+   "B": "Possd-Possr"
+  },
+  {
+   "key": "subj_verb",
+   "A": "SV",
+   "B": "VS"
+  },
+  {
+   "key": "obj_verb",
+   "A": "OV",
+   "B": "VO"
+  },
+  {
+   "key": "adposition",
+   "A": "Prep",
+   "B": "Postp"
+  }
+ ],
+ "betas": {
+  "A": [
+   1.7781,
+   0.2219
+  ],
+  "B": [
+   0.2292,
+   1.7708
+  ],
+  "both": [
+   1.0417,
+   0.9583
+  ]
+ }
+}
