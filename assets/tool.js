@@ -1,7 +1,7 @@
 // The documentation tool: tell a story, see what has been documented, answer the next most useful question.
 // Everything is kept in this browser (localStorage) and can be downloaded as a file.
-import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=7";
-import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=7";
+import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=9";
+import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=9";
 
 const STORE = "linguapreserve";
 let MODEL, GB, LAND, P;
@@ -136,11 +136,7 @@ function markOnMap() {
 }
 
 function renderStart() {
-  $("#tool").innerHTML = `<ol class="steps">
-    <li><b>Tell a story</b>Record how a speaker tells it. Words are counted without a translation.</li>
-    <li><b>See what’s documented</b>What the model has learned, how sure it is, and what is probably still missing.</li>
-    <li><b>Discover more</b>Answer the question expected to remove the most uncertainty. Then repeat.</li>
-  </ol>
+  $("#tool").innerHTML = `<p class="steps">Three steps, repeated: 1. Tell a story → 2. See what’s documented → 3. Answer the most useful next question. <a href="#how">How the pieces fit together</a></p>
   <div class="start"><div>
     <h2>Which language are you documenting?</h2>
     <input id="langName" list="langList" class="wide" placeholder="Language name" autofocus>
