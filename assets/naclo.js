@@ -1,6 +1,6 @@
 // Picture puzzle, in the style of NACLO problems: compare answers to pictures to find a marker,
 // then choose the next picture that best separates two hypotheses about what the marker means.
-import { tokenize, entropy } from "./model.js?v=18";
+import { tokenize, entropy } from "./model.js?v=22";
 
 // ---- Assumptions. These are chosen by hand, not measured. Edit them here. ----
 const SLIP = 0.1; // chance an answer goes against what a hypothesis predicts (a slip, a synonym, another way to say it)
@@ -17,6 +17,9 @@ const THINGS = { fish: "🐟", bird: "🐦" };
 const FIRST = [[1, "fish"], [2, "fish"], [1, "bird"], [2, "bird"]];
 const LATER = [3, 4, 5].flatMap(n => [[n, "fish"], [n, "bird"]]);
 const EXAMPLE = ["kala", "kala mi", "sira", "sira mi"]; // a made-up example
+// In the made-up example language, "mi" marks plural, so the example answers to later pictures follow that rule.
+const exampleAnswer = (n, thing) => (thing === "fish" ? "kala" : "sira") + (n > 1 ? " mi" : "");
+const usingExample = () => S.answers.join("|") === EXAMPLE.join("|");
 
 let S;
 const $ = s => document.querySelector(s);
@@ -75,7 +78,7 @@ function render() {
     ${done ? `<p class="note">${Math.max(...S.post) > 0.95 ? `Best guess: ${esc(S.marker)} ${HYPOTHESES[S.post.indexOf(Math.max(...S.post))].name}.` : "No remaining picture separates the two hypotheses."} A real documenter would still check this with the speaker.</p>`
       : `<div class="question"><p>Next picture, chosen because the two hypotheses predict different answers for it:</p>${pic(best.n, best.t)}
         <label for="pzAnswer">How do you say ${label(best.n, best.t)}?</label><input id="pzAnswer" class="wide" autocomplete="off" autofocus>
-        <p><button class="btn" data-do="answer">Record</button></p></div>
+        <p><button class="btn" data-do="answer">Record</button>${usingExample() ? ` <button class="link" data-do="example-next">Fill in the example (${exampleAnswer(best.n, best.t)})</button>` : ""}</p></div>
         <details class="why"><summary>Why this picture?</summary>
         <p class="small">Expected information gain of each picture (bits). One or two things give 0: both hypotheses predict the same answer. Three or more separate them.</p>
         <table><tbody>${[[1, "fish"], [2, "fish"], ...options.map(o => [o.n, o.t])].map(([n, t]) => `<tr><td>${label(n, t)}</td><td>${Math.max(0, gain(S.post, n)).toFixed(3)}</td></tr>`).join("")}</tbody></table>
@@ -84,7 +87,14 @@ function render() {
   const f = $("#pzAnswer"); if (f) f.focus();
 }
 
+// the next picture: the one with the largest expected information gain among those not yet asked
+function nextPicture() {
+  const options = LATER.filter(([n, t]) => !S.asked.some(a => a.n === n && a.thing === t));
+  return options.reduce((b, o) => (gain(S.post, o[0]) > gain(S.post, b[0]) ? o : b), options[0]);
+}
+
 function act(what) {
+  if (what === "example-next") { $("#pzAnswer").value = exampleAnswer(...nextPicture()); return; }
   if (what === "example") { S.answers = EXAMPLE.slice(); S.error = null; }
   if (what === "compare") {
     S.answers = FIRST.map((_, i) => $("#pz" + i).value.trim());
@@ -94,8 +104,7 @@ function act(what) {
   }
   if (what === "answer") {
     const text = $("#pzAnswer").value.trim(); if (!text) return;
-    const options = LATER.filter(([n, t]) => !S.asked.some(a => a.n === n && a.thing === t));
-    const [n, thing] = options.reduce((b, o) => (gain(S.post, o[0]) > gain(S.post, b[0]) ? o : b), options[0]);
+    const [n, thing] = nextPicture();
     const x = hasMarker(text) ? 1 : 0;
     S.asked.push({ n, thing, text, x });
     S.post = update(S.post, n, x);

@@ -1,7 +1,7 @@
 // The documentation tool: tell a story, see what has been documented, answer the next most useful question.
 // Everything is kept in this browser (localStorage) and can be downloaded as a file.
-import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=18";
-import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=18";
+import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=22";
+import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=22";
 
 const STORE = "linguapreserve";
 let MODEL, GB, LAND, P;
@@ -136,10 +136,10 @@ function markOnMap() {
 }
 
 function renderStart() {
-  $("#tool").innerHTML = `<p class="steps">Collect a story, explore what it reveals about the language, and answer targeted questions designed to maximize information gain. Each new observation updates our understanding and helps determine what to collect next. <a href="#how">Why these three steps?</a></p>
+  $("#tool").innerHTML = `<p class="steps">Tell a story, see what it reveals, then answer the question that will teach us the most. <a href="#how">Why these steps?</a></p>
   <div class="start"><div>
     <h2>Which language are you documenting?</h2>
-    <input id="langName" list="langList" class="wide" placeholder="Language name" autofocus>
+    <input id="langName" list="langList" class="wide" placeholder="Language name">
     <p class="muted small">If it is one of the ${GB.langs.length.toLocaleString()} languages in <a href="https://grambank.clld.org/" target="_blank" rel="noopener">Grambank</a>, the model starts from what is typical of its language family. Otherwise it starts from what is typical of the world’s languages.</p>
     <p><button class="btn" data-do="start">Start</button></p>
     <p class="muted small">Please record only what the speaker has agreed to share. Nothing is sent anywhere: the record stays in this browser until you download it.</p>
