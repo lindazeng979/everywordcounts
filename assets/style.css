@@ -2,7 +2,7 @@
 :root {
   --bg: #fff; --bg-2: #f4f7fa; --ink: #0b1320; --ink-2: #2c3644; --muted: #5b6573; --line: #e3e8ee; --line-2: #cdd5de;
   --navy: #0f2747; --teal: #0b6e73; --accent: #e4572e; --accent-ink: #b23b17;
-  --display: "Newsreader", Georgia, "Times New Roman", serif;
+  --display: var(--sans);
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
