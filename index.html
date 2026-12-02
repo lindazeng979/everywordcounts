@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Every Word Counts: A Probabilistic Approach to Language Documentation Under Data Scarcity</title>
 <meta name="description" content="Record stories in a language, see what has been documented, and get the next most useful question, using Bayes' theorem, Good–Turing and expected information gain.">
-<link rel="icon" href="favicon.png?v=9" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=9">
+<link rel="icon" href="favicon.png?v=10" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=10">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/style.css?v=10">
 </head>
 <body>
 <header>
   <div class="wrap">
-    <a class="mark" href="#document"><img src="logo.png?v=9" alt="" width="44" height="44">
+    <a class="mark" href="#document"><img src="logo.png?v=10" alt="" width="44" height="44">
       <span><span class="name">Every Word Counts</span><span class="tagline">A Probabilistic Approach to Language Documentation Under Data Scarcity</span></span></a>
     <nav><a href="#document">Document a language</a><a href="#puzzle">Picture puzzle</a><a href="#how">How it works</a></nav>
   </div>
@@ -58,7 +58,7 @@
   <h3>1. What have we learned?</h3>
   <p>For each of seven word-order patterns, a language is in one of three classes G: order A dominant, order B dominant, or both common. Each observed phrase is a Bernoulli trial with the language’s own rate θ, and θ given the class has a Beta distribution fitted on other languages. After k phrases in order A and m in order B, Bayes’ theorem gives</p>
   <p class="formula">P(G = g | D) ∝ P(G = g) · B(α<sub>g</sub> + k, β<sub>g</sub> + m) / B(α<sub>g</sub>, β<sub>g</sub>).</p>
-  <p>The prior P(G) comes from Grambank’s coding of other languages: either all of them, or only the target’s own family. The language itself is always left out.</p>
+  <p>The prior P(G) comes from <a href="https://grambank.clld.org/">Grambank</a>’s coding of other languages: either all of them, or only the target’s own family. The language itself is always left out.</p>
   <figure><img src="figures/fig1_grammar.png" alt="Two line charts: patterns correct and remaining uncertainty against number of observations, for three priors."></figure>
   <ul>
     <li>Across 48 languages, before any observation the family prior picks the corpus’s answer for 78% of patterns, the world-wide prior 52% and a uniform prior 33%.</li>
@@ -90,10 +90,10 @@
     <li>All results come from simulated scarcity in existing corpora, mostly written text in well-documented languages. That is not the same as documenting an endangered language.</li>
     <li>Corpus counts are not cultural importance, and this is a prototype, not a tested field tool.</li>
   </ul>
-  <p class="muted small">Data: Universal Dependencies treebanks and Grambank (CC BY 4.0), under their licences. Code: <code>pipeline/</code> in the project repository. Built for CS109 at Stanford with help from an AI coding assistant.</p>
+  <p class="muted small">Data: <a href="https://universaldependencies.org/">Universal Dependencies</a> treebanks and <a href="https://grambank.clld.org/">Grambank</a> (CC BY 4.0), under their licences. Code: <code>pipeline/</code> in the project repository. Built for CS109 at Stanford with help from an AI coding assistant.</p>
 </section>
 
 </main>
-<script type="module" src="assets/app.js?v=9"></script>
+<script type="module" src="assets/app.js?v=10"></script>
 </body>
 </html>

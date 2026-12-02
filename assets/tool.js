@@ -1,7 +1,7 @@
 // The documentation tool: tell a story, see what has been documented, answer the next most useful question.
 // Everything is kept in this browser (localStorage) and can be downloaded as a file.
-import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=9";
-import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=9";
+import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=10";
+import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=10";
 
 const STORE = "linguapreserve";
 let MODEL, GB, LAND, P;
@@ -132,20 +132,20 @@ function markOnMap() {
   const dot = i >= 0 && $(`#map circle[data-i="${i}"]`);
   if (dot) { dot.classList.add("on"); dot.setAttribute("r", 10); dot.parentNode.appendChild(dot); }
   const l = GB.langs[i];
-  $("#mapNote").innerHTML = l ? `<b>${esc(l[0])}</b> · ${l[2] === "Isolate" ? "a language isolate" : esc(l[2]) + " family"}${l[4] ? " · " + esc(l[4]) : ""}` : "Each dot is a language in Grambank. Click one to choose it.";
+  $("#mapNote").innerHTML = l ? `<b>${esc(l[0])}</b> · ${l[2] === "Isolate" ? "a language isolate" : esc(l[2]) + " family"}${l[4] ? " · " + esc(l[4]) : ""}` : `Each dot is a language in <a href="https://grambank.clld.org/" target="_blank" rel="noopener">Grambank</a>. Click one to choose it.`;
 }
 
 function renderStart() {
-  $("#tool").innerHTML = `<p class="steps">Three steps, repeated: 1. Tell a story → 2. See what’s documented → 3. Answer the most useful next question. <a href="#how">How the pieces fit together</a></p>
+  $("#tool").innerHTML = `<p class="steps">How to use it: tell a story, see what has been documented, then answer the question the tool suggests. Each answer updates what it knows, so you keep going round. <a href="#how">Why these three steps?</a></p>
   <div class="start"><div>
     <h2>Which language are you documenting?</h2>
     <input id="langName" list="langList" class="wide" placeholder="Language name" autofocus>
-    <p class="muted small">If it is one of the ${GB.langs.length.toLocaleString()} languages in Grambank, the model starts from what is typical of its language family. Otherwise it starts from what is typical of the world’s languages.</p>
+    <p class="muted small">If it is one of the ${GB.langs.length.toLocaleString()} languages in <a href="https://grambank.clld.org/" target="_blank" rel="noopener">Grambank</a>, the model starts from what is typical of its language family. Otherwise it starts from what is typical of the world’s languages.</p>
     <p><button class="btn" data-do="start">Start</button></p>
     <p class="muted small">Please record only what the speaker has agreed to share. Nothing is sent anywhere: the record stays in this browser until you download it.</p>
   </div><div>
     <figure class="map" id="map">${mapSvg()}</figure>
-    <p class="map-note" id="mapNote">Each dot is a language in Grambank. Click one to choose it.</p>
+    <p class="map-note" id="mapNote">Each dot is a language in <a href="https://grambank.clld.org/" target="_blank" rel="noopener">Grambank</a>. Click one to choose it.</p>
   </div></div>`;
 }
 
