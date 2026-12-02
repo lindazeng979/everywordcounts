@@ -120,7 +120,7 @@ mark { background: #ffe2d6; color: inherit; padding: 0 3px; border-radius: 2px; 
 .sm-controls label { margin: 0 0 6px; }
 .sm-controls select { display: block; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 6px; background: #fff; font-weight: 400; min-width: 220px; }
 .sm-buttons .btn.quiet { margin-left: 6px; }
-.sm-draws { margin: 18px 0 6px; min-height: 60px; }
+.sm-draws { margin: 18px 0 6px; }
 .sm-draw { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--line); color: var(--muted); }
 .sm-draw .sm-text { font: 17px/1.45 var(--display); }
 .sm-draw.latest { color: var(--ink); }

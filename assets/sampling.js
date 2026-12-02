@@ -3,8 +3,8 @@
 // leave-one-language-out Betas and priors, and the A/B counts in the language's Universal Dependencies treebank.
 // Two collectors run side by side on the same language: one asks about the pattern with the largest expected
 // information gain, the other about a pattern chosen at random. Each draws without replacement from the corpus.
-import { posterior, infoGain, entropy } from "./model.js?v=31";
-import { PATTERNS } from "./text.js?v=31";
+import { posterior, infoGain, entropy } from "./model.js?v=32";
+import { PATTERNS } from "./text.js?v=32";
 
 let D, EX, ORDERS, S, timer = null;
 const $ = s => document.querySelector(s);
@@ -110,7 +110,7 @@ function draw() {
   const last = recent[0];
   $("#smOut").innerHTML = `
     <div class="sm-draws">${n ? recent.map((d, i) => `<div class="sm-draw${i ? "" : " latest"}"><span class="sm-n">${n - i}</span><span class="sm-text">${phraseHtml(d.phrase)}</span><span class="sm-what">${esc(name(d.k))}: ${order(d.k, d.x)}</span></div>`).join("")
-      : `<p class="muted">Press <b>Draw 1 example</b> to hear the first phrase from ${esc(S.L.name)}.</p>`}</div>
+      : ""}</div>
     ${chart()}
     <table class="sm-table"><thead><tr><th>Pattern</th><th>Seen</th><th>Belief</th><th>Entropy</th><th>Whole corpus</th></tr></thead><tbody>
     ${S.keys.map(k => { const p = post(r, k), [a, b] = r.counts[k], ref = S.L.props[k].ref[S.kind], top = p.indexOf(Math.max(...p));
