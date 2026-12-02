@@ -136,6 +136,7 @@ mark { background: #ffe2d6; color: inherit; padding: 0 3px; border-radius: 2px; 
 .sm-table td { vertical-align: middle; }
 .sm-table .bar { width: 200px; margin: 4px 0 2px; }
 .sm-table td { font-size: 15px; }
+.sm-miss { color: var(--accent-ink); font-size: 14px; }
 .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; }
 .key.c0 { background: #2f63b8; } .key.c1 { background: var(--accent); } .key.c2 { background: #a7b0bb; }
 

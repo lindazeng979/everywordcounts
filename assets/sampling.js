@@ -3,8 +3,8 @@
 // leave-one-language-out Betas and priors, and the A/B counts in the language's Universal Dependencies treebank.
 // Two collectors run side by side on the same language: one asks about the pattern with the largest expected
 // information gain, the other about a pattern chosen at random. Each draws without replacement from the corpus.
-import { posterior, infoGain, entropy } from "./model.js?v=30";
-import { PATTERNS } from "./text.js?v=30";
+import { posterior, infoGain, entropy } from "./model.js?v=31";
+import { PATTERNS } from "./text.js?v=31";
 
 let D, EX, ORDERS, S, timer = null;
 const $ = s => document.querySelector(s);
@@ -40,7 +40,7 @@ function reset() {
 const prior = k => S.L.props[k].prior[S.kind];
 const post = (r, k) => posterior(prior(k), S.L.betas, ...r.counts[k]);
 const total = r => S.keys.reduce((s, k) => s + entropy(post(r, k)), 0);
-const correct = r => S.keys.filter(k => { const p = post(r, k); return p.indexOf(Math.max(...p)) === S.L.props[k].ref; }).length;
+const correct = r => S.keys.filter(k => { const p = post(r, k); return p.indexOf(Math.max(...p)) === S.L.props[k].ref[S.kind]; }).length;
 
 // one step: choose a pattern, then draw one of its remaining corpus phrases (A with probability remaining A / remaining)
 function step(name) {
@@ -113,11 +113,11 @@ function draw() {
       : `<p class="muted">Press <b>Draw 1 example</b> to hear the first phrase from ${esc(S.L.name)}.</p>`}</div>
     ${chart()}
     <table class="sm-table"><thead><tr><th>Pattern</th><th>Seen</th><th>Belief</th><th>Entropy</th><th>Whole corpus</th></tr></thead><tbody>
-    ${S.keys.map(k => { const p = post(r, k), [a, b] = r.counts[k], ref = S.L.props[k].ref, top = p.indexOf(Math.max(...p));
+    ${S.keys.map(k => { const p = post(r, k), [a, b] = r.counts[k], ref = S.L.props[k].ref[S.kind], top = p.indexOf(Math.max(...p));
       const lab = [order(k, 0), order(k, 1), "both"];
       return `<tr class="${last && last.k === k ? "on" : ""}"><td>${esc(name(k))}</td><td>${order(k, 0)} ${a} · ${order(k, 1)} ${b}</td>
         <td><div class="bar" title="${lab[0]} ${Math.round(100 * p[0])}%, ${lab[1]} ${Math.round(100 * p[1])}%, both ${Math.round(100 * p[2])}%"><i class="c0" style="width:${100 * p[0]}%"></i><i class="c1" style="width:${100 * p[1]}%"></i><i class="c2" style="width:${100 * p[2]}%"></i></div>${lab[top]} ${Math.round(100 * p[top])}%</td>
-        <td>${entropy(p).toFixed(2)}</td><td>${lab[ref]}${top === ref ? "" : " <span class=\"prior-only\">✗</span>"}</td></tr>`; }).join("")}
+        <td>${entropy(p).toFixed(2)}</td><td>${lab[ref]}${top === ref ? "" : `<div class="sm-miss">✗ belief does not match yet</div>`}</td></tr>`; }).join("")}
     </tbody></table>`;
   $("[data-do=play]").textContent = timer ? "Pause" : "Play";
 }
