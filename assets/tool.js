@@ -4,7 +4,7 @@ import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } fr
 import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=5";
 
 const STORE = "linguapreserve";
-let MODEL, GB, P;
+let MODEL, GB, LAND, P;
 let ui = { tab: "story", q: null, skipped: [], label: null, saved: null };
 
 const $ = s => document.querySelector(s);
@@ -87,11 +87,16 @@ function uncertaintyChart() {
 }
 
 // ---------- rendering ----------
-export function initTool(model, grambank) {
-  MODEL = model; GB = grambank;
+export function initTool(model, grambank, land) {
+  MODEL = model; GB = grambank; LAND = land;
   P = JSON.parse(localStorage.getItem(STORE) || "null") || empty();
   $("#langList").innerHTML = GB.langs.map(l => `<option value="${esc(l[0])}">${esc(l[2])}, ${esc(l[4])}</option>`).join("");
-  $("#tool").addEventListener("click", e => { const b = e.target.closest("[data-do]"); if (b) act(b.dataset.do, b); });
+  $("#tool").addEventListener("click", e => {
+    const dot = e.target.closest("#map circle");
+    if (dot) { $("#langName").value = GB.langs[dot.dataset.i][0]; return markOnMap(); }
+    const b = e.target.closest("[data-do]"); if (b) act(b.dataset.do, b);
+  });
+  $("#tool").addEventListener("input", e => { if (e.target.id === "langName") markOnMap(); });
   $("#tool").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "answer") { e.preventDefault(); act("next-phrase"); } });
   $("#tool").addEventListener("change", e => { if (e.target.id === "openFile") openFile(e.target.files[0]); if (e.target.id === "labelKey") { ui.label.key = e.target.value; ui.label.pick = []; render(); } });
   render();
@@ -115,13 +120,32 @@ function render() {
   const f = $("#tool [autofocus]"); if (f) f.focus();
 }
 
+// a world map with a dot for every Grambank language that has coordinates (columns 6, 7 of grambank.json)
+function mapSvg() {
+  const dots = GB.langs.map((l, i) => l[6] == null ? "" : `<circle cx="${l[6]}" cy="${l[7]}" r="3.4" data-i="${i}"><title>${esc(l[0])}</title></circle>`).join("");
+  return `<svg viewBox="${LAND.viewBox}" role="img" aria-label="World map of the languages in Grambank"><path class="land" d="${LAND.land}"/>${dots}</svg>`;
+}
+function markOnMap() {
+  const name = $("#langName").value.trim().toLowerCase();
+  const i = GB.langs.findIndex(l => l[0].toLowerCase() === name);
+  document.querySelectorAll("#map circle.on").forEach(c => { c.classList.remove("on"); c.setAttribute("r", 3.4); });
+  const dot = i >= 0 && $(`#map circle[data-i="${i}"]`);
+  if (dot) { dot.classList.add("on"); dot.setAttribute("r", 10); dot.parentNode.appendChild(dot); }
+  const l = GB.langs[i];
+  $("#mapNote").innerHTML = l ? `<b>${esc(l[0])}</b> · ${l[2] === "Isolate" ? "a language isolate" : esc(l[2]) + " family"}${l[4] ? " · " + esc(l[4]) : ""}` : "Each dot is a language in Grambank. Click one to choose it.";
+}
+
 function renderStart() {
-  $("#tool").innerHTML = `
+  $("#tool").innerHTML = `<div class="start"><div>
     <h2>Which language are you documenting?</h2>
-    <p>Type its name. If it is one of the ${GB.langs.length.toLocaleString()} languages in Grambank, the model starts from what is typical of its language family. Otherwise it starts from what is typical of the world’s languages.</p>
     <input id="langName" list="langList" class="wide" placeholder="Language name" autofocus>
+    <p class="muted small">If it is one of the ${GB.langs.length.toLocaleString()} languages in Grambank, the model starts from what is typical of its language family. Otherwise it starts from what is typical of the world’s languages.</p>
     <p><button class="btn" data-do="start">Start</button></p>
-    <p class="muted small">Please record only what the speaker has agreed to share. Nothing is sent anywhere: the record stays in this browser until you download it.</p>`;
+    <p class="muted small">Please record only what the speaker has agreed to share. Nothing is sent anywhere: the record stays in this browser until you download it.</p>
+  </div><div>
+    <figure class="map" id="map">${mapSvg()}</figure>
+    <p class="map-note" id="mapNote">Each dot is a language in Grambank. Click one to choose it.</p>
+  </div></div>`;
 }
 
 function storyTab() {

@@ -10,8 +10,8 @@ function show() {
   document.querySelectorAll("header nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + page));
 }
 
-const [model, grambank] = await Promise.all(["model", "grambank"].map(n => fetch(`data/${n}.json`).then(r => r.json())));
-initTool(model, grambank);
+const [model, grambank, land] = await Promise.all(["model", "grambank", "land"].map(n => fetch(`data/${n}.json?v=5`).then(r => r.json())));
+initTool(model, grambank, land);
 initPuzzle();
-window.addEventListener("hashchange", show);
+window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); });
 show();
