@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Every Word Counts: A Probabilistic Approach to Language Documentation Under Data Scarcity</title>
 <meta name="description" content="Record stories in a language, see what has been documented, and get the next most useful question, using Bayes' theorem, Good–Turing and expected information gain.">
-<link rel="icon" href="favicon.png?v=10" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=10">
+<link rel="icon" href="favicon.png?v=11" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=11">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=10">
+<link rel="stylesheet" href="assets/style.css?v=11">
 </head>
 <body>
 <header>
   <div class="wrap">
-    <a class="mark" href="#document"><img src="logo.png?v=10" alt="" width="44" height="44">
+    <a class="mark" href="#document"><img src="logo.png?v=11" alt="" width="44" height="44">
       <span><span class="name">Every Word Counts</span><span class="tagline">A Probabilistic Approach to Language Documentation Under Data Scarcity</span></span></a>
-    <nav><a href="#document">Document a language</a><a href="#puzzle">Picture puzzle</a><a href="#how">How it works</a></nav>
+    <nav><a href="#document">Document a language</a><a href="#puzzle">Puzzle demo</a><a href="#how">Research</a></nav>
   </div>
 </header>
 
@@ -31,14 +31,14 @@
 </section>
 
 <section id="puzzle" hidden>
-  <h2>Picture puzzle</h2>
-  <p>Linguistics olympiad problems (like NACLO) ask you to work out a grammar from a few contrasting examples in a language you do not know. This prototype does the same with pictures instead of translations: you describe the pictures, the tool compares your answers to find a marker, then picks the picture whose answer best tells two explanations apart.</p>
+  <h2>Puzzle demo</h2>
+  <p>Inspired by NACLO, this small puzzle is a hands-on, visual demonstration of the probability behind the project, not a separate research study. In a NACLO problem you work out a pattern in an unfamiliar language from a few contrasting examples. Here you describe a few pictures, the tool compares your answers to find a marker, and then the same two steps the documentation tool uses take over: Bayes’ theorem updates two explanations of what the marker means, and expected information gain picks the next picture whose answer best tells them apart.</p>
   <div id="puzzle-tool"></div>
   <p class="muted small">Why pictures: a speaker can answer them without a shared language or a grammatical vocabulary, so this kind of elicitation could rely less on bilingual speakers and existing annotations. This is one fixed example (number marking) under simple, hand-set assumptions. Answers can still be ambiguous, and a real documenter would check every conclusion with the speaker.</p>
 </section>
 
 <section id="how" hidden>
-  <h2>How it works</h2>
+  <h2>Research</h2>
 
   <h3>Why</h3>
   <p>In high school I competed in the North American Computational Linguistics Olympiad (NACLO), where you work out a language you have never seen from about ten examples. That works because the problem writers chose the examples carefully. The same questions matter far beyond puzzles: how much can we learn about a language from a few examples, how do we know what we are still missing, and which examples would tell us the most?</p>
@@ -48,7 +48,7 @@
   <h3>How the pieces fit together</h3>
   <ul>
     <li><b>Document a language</b> is the tool. Its three tabs are one loop: <i>Tell a story</i> collects natural speech; <i>What’s documented</i> shows what we have learned and what is probably still missing (questions 1 and 2 below); <i>Discover more</i> picks the question expected to teach the most (question 3). Each answer updates the beliefs, and the loop starts again.</li>
-    <li><b>Picture puzzle</b> tries the same “ask the most informative question” idea with pictures instead of translations, in the style of NACLO.</li>
+    <li><b>Puzzle demo</b> is a smaller, visual demonstration of the same Bayes and expected-information-gain steps, in the style of a NACLO problem. It is not a separate study.</li>
     <li><b>This page</b> shows the experiments that test each step.</li>
   </ul>
 
@@ -94,6 +94,6 @@
 </section>
 
 </main>
-<script type="module" src="assets/app.js?v=10"></script>
+<script type="module" src="assets/app.js?v=11"></script>
 </body>
 </html>
