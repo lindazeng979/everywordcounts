@@ -1,6 +1,6 @@
 // Three pages (#document, #puzzle, #how), one shown at a time.
-import { initTool } from "./tool.js?v=3";
-import { initPuzzle } from "./naclo.js?v=3";
+import { initTool } from "./tool.js?v=4";
+import { initPuzzle } from "./naclo.js?v=4";
 
 const PAGES = ["document", "puzzle", "how"];
 

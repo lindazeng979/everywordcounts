@@ -1,7 +1,7 @@
 // The documentation tool: tell a story, see what has been documented, answer the next most useful question.
 // Everything is kept in this browser (localStorage) and can be downloaded as a file.
-import { infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=3";
-import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=3";
+import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=4";
+import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=4";
 
 const STORE = "linguapreserve";
 let MODEL, GB, P;
@@ -56,6 +56,34 @@ const familySize = () => GB.langs.filter(l => l[3] === P.familyId && l[1] !== P.
 function beliefs() {
   const pr = priors(), c = counts();
   return Object.fromEntries(KEYS.map(k => [k, { prior: pr[k], k: c[k][0], m: c[k][1], ...infoGain(pr[k], MODEL.betas, ...c[k]) }]));
+}
+
+// total uncertainty (sum of the seven entropies) after each recorded example, in the order they were recorded
+function uncertaintyHistory() {
+  const pr = priors(), c = Object.fromEntries(KEYS.map(k => [k, [0, 0]]));
+  const total = () => KEYS.reduce((s, k) => s + entropy(posterior(pr[k], MODEL.betas, ...c[k])), 0);
+  const examples = [...P.answers, ...P.labels].filter(x => x.order === 0 || x.order === 1).sort((a, b) => a.at.localeCompare(b.at));
+  const h = [total()];
+  for (const x of examples) { c[x.key][x.order ? 0 : 1]++; h.push(total()); }
+  return h;
+}
+
+function uncertaintyChart() {
+  const h = uncertaintyHistory(), n = h.length - 1;
+  const W = 560, H = 200, left = 44, right = 12, top = 12, bottom = 40;
+  const ymax = Math.ceil(Math.max(...h));
+  const x = i => left + (n ? i / n : 0) * (W - left - right);
+  const y = v => top + (1 - v / ymax) * (H - top - bottom);
+  const ticks = [0, ymax / 2, ymax];
+  return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Total uncertainty went from ${h[0].toFixed(2)} to ${h[n].toFixed(2)} bits over ${n} examples">
+    ${ticks.map(t => `<line x1="${left}" x2="${W - right}" y1="${y(t)}" y2="${y(t)}" stroke="#e4e0d8"/><text x="${left - 6}" y="${y(t) + 4}" text-anchor="end">${t.toFixed(1)}</text>`).join("")}
+    <polyline points="${h.map((v, i) => `${x(i)},${y(v)}`).join(" ")}" fill="none" stroke="#1f4e79" stroke-width="2"/>
+    ${h.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="#1f4e79"><title>after ${i} example${i === 1 ? "" : "s"}: ${v.toFixed(2)} bits</title></circle>`).join("")}
+    ${(n <= 12 ? h.map((_, i) => i) : [0, Math.round(n / 2), n]).map(i => `<text x="${x(i)}" y="${H - bottom + 14}" text-anchor="middle">${i}</text>`).join("")}
+    <text x="${(left + W - right) / 2}" y="${H - 6}" text-anchor="middle">examples recorded (answers and marked phrases)</text>
+    <text x="12" y="${(top + H - bottom) / 2}" text-anchor="middle" transform="rotate(-90 12 ${(top + H - bottom) / 2})">bits</text>
+  </svg>
+  <figcaption class="small">Total uncertainty about the seven patterns, the sum of their entropies: ${h[0].toFixed(2)} bits at the start, ${h[n].toFixed(2)} now${n ? ` after ${n} example${n === 1 ? "" : "s"}` : ""}. A surprising answer can make it go up for a while.</figcaption></figure>`;
 }
 
 // ---------- rendering ----------
@@ -144,6 +172,7 @@ function documentedTab() {
       ${words.length > 300 ? `<p class="muted small">and ${words.length - 300} more (all are in the downloaded file)</p>` : ""}` : `<p class="muted">No words yet. Tell a story or answer a question.</p>`}
     <h3>Word order</h3>
     <p class="small">For each pattern, the model weighs three possibilities. Bars show how likely each one is now (blue: before, orange: after, grey: both common). “Uncertainty” is the entropy in bits; 1.58 means no idea at all, 0 means certain.</p>
+    ${uncertaintyChart()}
     ${KEYS.map(k => grammarRow(k, b[k])).join("")}`;
 }
 
@@ -168,7 +197,7 @@ function discoverTab() {
   }
   const q = ui.q, Q = QUESTIONS[q.key][q.set], p = PATTERNS[q.key], x = b[q.key];
   let html = `<h2>Discover more</h2>`;
-  if (ui.last) html += updateNote(ui.last);
+  if (ui.last) html += updateNote(ui.last) + uncertaintyChart();
   html += `<p>Suggested next: <b>${p.name}</b>. Of the seven patterns, an answer here is expected to remove the most uncertainty (${x.gain.toFixed(2)} bits).</p>
     ${whyTable(b, q.key)}`;
   if (q.phase === "ask") {

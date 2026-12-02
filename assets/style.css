@@ -69,3 +69,5 @@ mark { background: #fde4d6; padding: 0 3px; }
 .pz-log { font-family: system-ui, sans-serif; font-size: 15px; }
 .pz-log .pic { display: inline; font-size: 20px; }
 @media (max-width: 560px) { .hyps > div { grid-template-columns: 1fr 48px; } .hyps .bar { grid-column: 1 / -1; grid-row: 2; } }
+.chart { margin: 14px 0 8px; max-width: 560px; }
+.chart svg { width: 100%; height: auto; font: 11px system-ui, sans-serif; fill: #555; }
