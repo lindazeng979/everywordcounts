@@ -1,7 +1,7 @@
 // The documentation tool: tell a story, see what has been documented, answer the next most useful question.
 // Everything is kept in this browser (localStorage) and can be downloaded as a file.
-import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=6";
-import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=6";
+import { posterior, infoGain, tokenize, goodTuring, compareAnswers, entropy } from "./model.js?v=7";
+import { PATTERNS, KEYS, hypothesis, QUESTIONS, STORY_PROMPTS } from "./text.js?v=7";
 
 const STORE = "linguapreserve";
 let MODEL, GB, LAND, P;
@@ -104,7 +104,7 @@ export function initTool(model, grambank, land) {
 
 function render() {
   if (!P.language) return renderStart();
-  const tabs = [["story", "Tell a story"], ["documented", "What’s documented"], ["discover", "Discover more"]];
+  const tabs = [["story", "1. Tell a story"], ["documented", "2. What’s documented"], ["discover", "3. Discover more"]];
   $("#tool").innerHTML = `
     <div class="project">
       <div><b>${esc(P.language)}</b> <span class="muted">${P.familyId ? `· ${esc(P.family)} family (Grambank)` : "· not in Grambank"}</span></div>
@@ -136,7 +136,12 @@ function markOnMap() {
 }
 
 function renderStart() {
-  $("#tool").innerHTML = `<div class="start"><div>
+  $("#tool").innerHTML = `<ol class="steps">
+    <li><b>Tell a story</b>Record how a speaker tells it. Words are counted without a translation.</li>
+    <li><b>See what’s documented</b>What the model has learned, how sure it is, and what is probably still missing.</li>
+    <li><b>Discover more</b>Answer the question expected to remove the most uncertainty. Then repeat.</li>
+  </ol>
+  <div class="start"><div>
     <h2>Which language are you documenting?</h2>
     <input id="langName" list="langList" class="wide" placeholder="Language name" autofocus>
     <p class="muted small">If it is one of the ${GB.langs.length.toLocaleString()} languages in Grambank, the model starts from what is typical of its language family. Otherwise it starts from what is typical of the world’s languages.</p>
@@ -151,6 +156,7 @@ function renderStart() {
 function storyTab() {
   const n = P.stories.length;
   return `
+    <p class="kicker">Step 1 · Collect</p>
     <h2>Tell a story</h2>
     <p>Write a story in ${esc(P.language)} the way you would tell it. Spelling does not need to be standard. A translation is optional: words are counted without one.</p>
     <p class="muted small">Ideas: ${STORY_PROMPTS.join(" · ")}</p>
@@ -184,6 +190,7 @@ function documentedTab() {
   const v = vocabulary(), gt = goodTuring(v), mean = meanings(), b = beliefs();
   const words = [...v.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
   return `
+    <p class="kicker">Step 2 · What have we learned, and what are we missing?</p>
     <h2>What has been documented</h2>
     <h3>Vocabulary</h3>
     <div class="stats">
@@ -220,7 +227,7 @@ function discoverTab() {
     ui.q = { key, set, step: 0, answers: ["", "", ""], phase: "ask" };
   }
   const q = ui.q, Q = QUESTIONS[q.key][q.set], p = PATTERNS[q.key], x = b[q.key];
-  let html = `<h2>Discover more</h2>`;
+  let html = `<p class="kicker">Step 3 · What should we collect next?</p><h2>Discover more</h2>`;
   if (ui.last) html += updateNote(ui.last) + uncertaintyChart();
   html += `<p>Suggested next: <b>${p.name}</b>. Of the seven patterns, an answer here is expected to remove the most uncertainty (${x.gain.toFixed(2)} bits).</p>
     ${whyTable(b, q.key)}`;

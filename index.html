@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Every Word Counts: A Probabilistic Approach to Language Documentation Under Data Scarcity</title>
 <meta name="description" content="Record stories in a language, see what has been documented, and get the next most useful question, using Bayes' theorem, Good–Turing and expected information gain.">
-<link rel="icon" href="favicon.png?v=6" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=6">
+<link rel="icon" href="favicon.png?v=7" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=7">
 </head>
 <body>
 <header>
   <div class="wrap">
-    <a class="mark" href="#document"><img src="logo.png?v=6" alt="" width="44" height="44">
+    <a class="mark" href="#document"><img src="logo.png?v=7" alt="" width="44" height="44">
       <span><span class="name">Every Word Counts</span><span class="tagline">A Probabilistic Approach to Language Documentation Under Data Scarcity</span></span></a>
     <nav><a href="#document">Document a language</a><a href="#puzzle">Picture puzzle</a><a href="#how">How it works</a></nav>
   </div>
@@ -25,7 +25,7 @@
 <main class="wrap">
 
 <section id="document">
-  <p class="intro">A small tool for documenting a language with few speakers or little written data, where every recorded word matters. It keeps track of what has been recorded, what is probably still missing, and which question to ask next.</p>
+  <p class="intro">In a linguistics olympiad puzzle, about ten carefully chosen examples are enough to work out part of a language you have never seen. Documenting a real language is harder: nobody has chosen the examples for you, and collecting more data does not always mean learning more. This tool uses probability, and what is already known about related languages, to help with three questions as you go: what have we learned, what are we still missing, and what should we collect next?</p>
   <datalist id="langList"></datalist>
   <div id="tool"></div>
 </section>
@@ -39,6 +39,20 @@
 
 <section id="how" hidden>
   <h2>How it works</h2>
+
+  <h3>Why</h3>
+  <p>In high school I competed in the North American Computational Linguistics Olympiad (NACLO), where you work out a language you have never seen from about ten examples. That works because the problem writers chose the examples carefully. The same questions matter far beyond puzzles: how much can we learn about a language from a few examples, how do we know what we are still missing, and which examples would tell us the most?</p>
+  <p>Over 6,000 of the world’s 7,000-plus languages are digitally disadvantaged (<a href="https://hai.stanford.edu/policy/how-can-ai-support-language-digitization-and-digital-inclusion">Pava et al., 2026</a>), and as AI improves, languages with plenty of data benefit the most. Documentation is most urgent for endangered languages, and it preserves more than words: in one study of three regions, about 75% of 12,495 recorded medicinal plant uses were known in only one language (<a href="https://doi.org/10.1073/pnas.2103683118">Cámara-Leret &amp; Bascompte, 2021</a>).</p>
+  <p>Unlike in NACLO, a documenter has to choose which examples to collect. But we are not starting from nothing: languages share recurring patterns, especially related ones. So the question is whether probability, together with what we already know about other languages, can make each recorded word count.</p>
+
+  <h3>How the pieces fit together</h3>
+  <ul>
+    <li><b>Document a language</b> is the tool. Its three tabs are one loop: <i>Tell a story</i> collects natural speech; <i>What’s documented</i> shows what we have learned and what is probably still missing (questions 1 and 2 below); <i>Discover more</i> picks the question expected to teach the most (question 3). Each answer updates the beliefs, and the loop starts again.</li>
+    <li><b>Picture puzzle</b> tries the same “ask the most informative question” idea with pictures instead of translations, in the style of NACLO.</li>
+    <li><b>This page</b> shows the experiments that test each step.</li>
+  </ul>
+
+  <h3>The experiments</h3>
   <p>The project asks three questions about documenting a language with limited time. Each is answered with probability from CS109 and tested by <i>simulated scarcity</i>: we pretend to know only a little of a language whose full annotated corpus (Universal Dependencies) we actually have, so we can check the answers. That is an evaluation method, not real fieldwork.</p>
 
   <h3>1. What have we learned?</h3>
@@ -60,7 +74,7 @@
   <h3>3. What should we collect next?</h3>
   <p>Uncertainty about a pattern is the entropy H(G | D). For one more answer, the law of total probability gives P(order A | D) = Σ<sub>g</sub> P(g | D) E[θ | g, D], and the expected information gain is</p>
   <p class="formula">EIG = H(G | D) − [ P(A | D) · H(G | D, A) + P(B | D) · H(G | D, B) ].</p>
-  <p>The tool asks about the pattern with the largest EIG.</p>
+  <p>The tool’s <i>Discover more</i> tab asks about the pattern with the largest EIG.</p>
   <figure><img src="figures/fig3_questions.png" alt="Two panels: accuracy for information-gain vs random questions; stories vs targeted questions by words heard."></figure>
   <ul>
     <li>With the world-wide prior, choosing by EIG beats choosing a pattern at random by 12 points after 5 questions (95% CI ±2) and 8 points after 10 (±1). The advantage is gone by about 50 questions, and it is smaller (3 points at 10) with the better family prior.</li>
@@ -80,6 +94,6 @@
 </section>
 
 </main>
-<script type="module" src="assets/app.js?v=6"></script>
+<script type="module" src="assets/app.js?v=7"></script>
 </body>
 </html>
