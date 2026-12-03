@@ -46,59 +46,83 @@
 
 <section id="how" hidden>
   <h2>Research</h2>
+  <p><a href="https://drive.google.com/file/d/1HiUey19UMP7f_wVp4eqEDt9X3S-Xqi89/view?usp=sharing">Read the full paper here</a>, with derivations and implementation details.</p>
 
-  <h3>Why</h3>
-  <p>In high school I competed in the North American Computational Linguistics Olympiad (NACLO), where you work out a language you have never seen from about ten examples. That works because the problem writers chose the examples carefully. The same questions matter far beyond puzzles: how much can we learn about a language from a few examples, how do we know what we are still missing, and which examples would tell us the most?</p>
-  <p>Over 6,000 of the world’s 7,000-plus languages are digitally disadvantaged (<a href="https://hai.stanford.edu/policy/how-can-ai-support-language-digitization-and-digital-inclusion">Pava et al., 2026</a>), and as AI improves, languages with plenty of data benefit the most. Documentation is most urgent for endangered languages, and it preserves more than words: in one study of three regions, about 75% of 12,495 recorded medicinal plant uses were known in only one language (<a href="https://doi.org/10.1073/pnas.2103683118">Cámara-Leret &amp; Bascompte, 2021</a>).</p>
-  <p>Unlike in NACLO, a documenter has to choose which examples to collect. But we are not starting from nothing: languages share recurring patterns, especially related ones. So the question is whether probability, together with what we already know about other languages, can make each recorded word count.</p>
+  <h3>Motivation</h3>
+  <p>In high school, I competed in the North American Computational Linguistics Olympiad (NACLO), where we solved linguistic puzzles deciphering languages we had never encountered before (<a href="https://naclo.org/resources/problems/2025/N2025-C.pdf">see example</a>). I was always fascinated by how much we could learn about a language from just ten examples.</p>
+  <p>More broadly, this is a problem of inferring an unknown linguistic distribution from limited observations. How much can we learn about a language from a few examples? How do we know what we are still missing? And which examples would tell us the most?</p>
+  <p>These questions have significant implications beyond linguistic puzzles. Of the more than 7,000 languages spoken worldwide, over 6,000 remain digitally disadvantaged (<a href="https://hai.stanford.edu/policy/how-can-ai-support-language-digitization-and-digital-inclusion">Pava et al., 2026</a>). I believe this gap will continue growing rather than shrinking as languages with abundant data benefit disproportionately from advances in AI.</p>
+  <p>This problem is particularly urgent in endangered language documentation, where opportunities to collect new observations may be disappearing altogether. Beyond preserving linguistic diversity, documenting languages preserves unique human knowledge: <a href="https://doi.org/10.1073/pnas.2103683118">Cámara-Leret and Bascompte (2021)</a> found that over 75% of 12,495 recorded medicinal plant uses across three regions were known to only one language.</p>
+  <p>Unlike in NACLO, where examples have already been carefully selected, researchers documenting a language must decide which examples to collect themselves. That being said, we are not necessarily starting from scratch: languages exhibit recurring grammatical structures, particularly among related languages (Greenberg, 1963; <a href="https://doi.org/10.1126/sciadv.adg6175">Skirgård et al., 2023</a>). Can we leverage probability and existing linguistic knowledge to make every recorded word count?</p>
 
-  <h3>How the pieces fit together</h3>
-  <p>Collect a story, explore what it reveals about the language, and answer targeted questions designed to maximize information gain. Each new observation updates our understanding and helps determine what to collect next.</p>
+  <h3>From research to application</h3>
+  <p>I bring the findings from my three studies together in an interactive language documentation tool.</p>
   <ul>
-    <li><b>Document a language</b> is the tool. Its three tabs are one loop: <i>Tell a story</i> collects natural speech; <i>What’s documented</i> shows what we have learned and what is probably still missing (questions 1 and 2 below); <i>Discover more</i> picks the question expected to teach the most (question 3). Each answer updates the beliefs, and the loop starts again.</li>
-    <li><b>Entropy demo</b> replays Parts 1 and 3 on real corpus data, one example at a time, so you can watch the entropy fall.</li>
-    <li><b>Puzzle demo</b> is a smaller, visual demonstration of the same Bayes and expected-information-gain steps, in the style of a NACLO problem. It is not a separate study.</li>
-    <li><b>This page</b> shows the experiments that test each step.</li>
+    <li><b><a href="#document">Document a language</a>:</b> Collect natural linguistic observations through storytelling, explore what we have learned and what we are still missing, and answer targeted questions designed to maximize expected information gain.</li>
+    <li><b><a href="#entropy">Entropy demo</a>:</b> Visualize how Bayesian updating changes our uncertainty as observations are collected from real linguistic corpora, comparing targeted and random selection.</li>
+    <li><b><a href="#puzzle">Puzzle demo</a>:</b> Inspired by NACLO, explore how carefully selected visual examples can distinguish between competing linguistic hypotheses.</li>
+    <li><b>Research:</b> Explore the three probabilistic studies underlying these demonstrations.</li>
   </ul>
+  <p>The entropy and puzzle demos illustrate the probabilistic framework; they are not separate research studies.</p>
 
   <h3>The experiments</h3>
-  <p>The project asks three questions about documenting a language with limited time. Each is answered with probability from CS109 and tested by <i>simulated scarcity</i>: we pretend to know only a little of a language whose full annotated corpus (Universal Dependencies) we actually have, so we can check the answers. That is an evaluation method, not real fieldwork.</p>
+  <p>I investigate these three questions by simulating data scarcity using existing annotated multilingual corpora from <a href="https://universaldependencies.org/">Universal Dependencies</a> (<a href="https://doi.org/10.1162/coli_a_00402">de Marneffe et al., 2021</a>). By restricting how much of a language we observe, we can evaluate our estimates of grammar and vocabulary against its full corpus.</p>
 
-  <h3>1. What have we learned?</h3>
-  <p>For each of seven word-order patterns, a language is in one of three classes G: order A dominant, order B dominant, or both common. Each observed phrase is a Bernoulli trial with the language’s own rate θ, and θ given the class has a Beta distribution fitted on other languages. After k phrases in order A and m in order B, Bayes’ theorem gives</p>
+  <h3>Study I. What have we learned?</h3>
+  <p><b>Bayesian grammatical inference.</b> Can we leverage existing knowledge about other languages to learn more from limited observations?</p>
+  <p>I focus on seven word-order properties: adjective–noun, numeral–noun, demonstrative–noun, possessor–noun, subject–verb, object–verb, and adposition order.</p>
+  <p>For each property, let G represent three possible grammatical classes: order A dominates, order B dominates, or both orders are common. Since these reflect frequencies of use rather than strict grammatical rules, I model the underlying probability θ of using order A with a Beta distribution conditional on G: θ | G = g ~ Beta(α<sub>g</sub>, β<sub>g</sub>).</p>
+  <p>Each observation is a Bernoulli random variable with parameter θ. After observing k instances of order A and m instances of order B, Bayes’ theorem gives:</p>
   <p class="formula">P(G = g | D) ∝ P(G = g) · B(α<sub>g</sub> + k, β<sub>g</sub> + m) / B(α<sub>g</sub>, β<sub>g</sub>).</p>
-  <p>The prior P(G) comes from <a href="https://grambank.clld.org/">Grambank</a>’s coding of other languages: either all of them, or only the target’s own family. The language itself is always left out.</p>
+  <p>I compare three priors: a uniform prior, a worldwide typological prior derived from <a href="https://grambank.clld.org/">Grambank</a> (<a href="https://doi.org/10.1126/sciadv.adg6175">Skirgård et al., 2023</a>), and a same-family prior derived from related languages. The target language is excluded when constructing the priors and fitting the Beta distributions.</p>
+  <p>For each property, I evaluate whether the predicted grammatical class (the one with the highest posterior probability) matches the class predicted from the language’s full corpus under the corresponding prior. This is not an independent grammatical label: it measures how quickly limited data reaches the conclusion the same model would reach with all of the data.</p>
   <figure><img src="figures/fig1_grammar.png" alt="Two line charts: patterns correct and remaining uncertainty against number of observations, for three priors."></figure>
-  <ul>
-    <li>Across 48 languages, before any observation the family prior picks the corpus’s answer for 78% of patterns, the world-wide prior 52% and a uniform prior 33%.</li>
-    <li>After 10 observations: 90%, 85% and 71%. After 100, the two Grambank priors reach 97–98% and the uniform prior 93%.</li>
-  </ul>
+  <p>Across 48 languages, even before collecting any observations, the same-family prior recovers 78.4% of its full-corpus classifications, compared to 51.9% for the worldwide prior and 33.3% for the uniform prior.</p>
+  <p>Interestingly, with the same-family prior, just 20 observations achieve approximately the same grammatical recovery as 100 observations with the uniform prior (92.7% vs. 93.1%).</p>
+  <p>The benefit of incorporating knowledge about related languages is greatest when we have the fewest observations.</p>
 
-  <h3>2. What are we still missing?</h3>
-  <p><b>Sampling bias and false confidence.</b> Finnish stories put the object before the verb 11% of the time; the whole corpus does 26%. After 10,000 words of stories, the 95% Beta interval for that rate is narrow (0.08–0.14) and excludes the true value. Across all seven patterns, it contains the whole-corpus rate for 46% of patterns when hearing only stories, against 89% when hearing all genres, with intervals of similar width. Confidence is not accuracy when the data come from one register.</p>
-  <p><b>Vocabulary.</b> Good–Turing estimates the chance that the next word is new as N<sub>1</sub>/N, the share of words heard exactly once. When words are sampled at random it is accurate (English 0.45 estimated, 0.45 actual). When text arrives as whole documents, as stories do, words repeat within a document and the estimate is too low (English 0.29 vs 0.46; Finnish 0.59 vs 0.75). This is not the share of the vocabulary that is missing: after 1,000 English words, 0.46 of the next words are new, but 98% of the corpus’s distinct words are still unseen.</p>
-  <p><b>Rare constructions.</b> If each word independently starts a phrase of some kind with probability p, the number in n words is Binomial(n, p), so the chance of missing it entirely is (1 − p)<sup>n</sup>, and the wait for the first one is Geometric with mean 1/p. English stories contain 2.9 number phrases per 1,000 words, a mean wait of 343 words. In 500 words the Binomial predicts a 23% chance of hearing none; real story text gives 41%, because these phrases come in clusters.</p>
+  <h3>Study II. What are we still missing?</h3>
+  <p><b>Sampling bias and false confidence.</b> While Study I evaluates grammatical class recovery, here I evaluate how accurately we estimate the underlying word-order probability θ.</p>
+  <p>In Finnish, objects precede verbs approximately 26% of the time across the full corpus. After collecting 10,000 words exclusively from stories, our posterior estimate is 10.9%, compared to 27.3% when collecting across genres.</p>
+  <p>Interestingly, both approaches achieve 100% grammatical class recovery. However, across grammatical properties and repeated trials, the ranges containing 95% of the posterior probability include the full-corpus posterior estimates only 46.4% of the time when collecting stories, compared to 88.6% when collecting across genres.</p>
+  <p>In this sense, we are becoming increasingly confident without necessarily becoming more accurate.</p>
+  <p><b>Vocabulary discovery.</b> Given a limited collection of words, how likely is the next word we encounter to be one we have never seen before?</p>
+  <p>The Good–Turing estimator gives N<sub>1</sub>/N, where N<sub>1</sub> is the number of distinct words occurring exactly once and N is the total number of words collected (<a href="https://doi.org/10.1093/biomet/40.3-4.237">Good, 1953</a>; <a href="https://doi.org/10.1080/09296179508590051">Gale &amp; Sampson, 1995</a>).</p>
+  <p>While Good–Turing accurately estimates unseen-word probability under random sampling, it substantially underestimates this probability when collecting whole documents (English: 29.3% vs. 46.0%; Finnish: 58.9% vs. 75.2%). Words relating to a particular topic may repeatedly occur within a story, creating a misleading impression of vocabulary coverage.</p>
+  <p><b>Rare grammatical constructions.</b> We may also overlook grammatical constructions entirely. If a construction occurs at each word position with probability p, assuming independence, X ~ Binomial(n, p), and the probability of missing it entirely is</p>
+  <p class="formula">P(X = 0) = (1 − p)<sup>n</sup>.</p>
+  <p>In 500 words of English stories, the empirical probability of missing a numeral–noun construction is 41.2%, compared to the Binomial prediction of 23.3%, suggesting that grammatical constructions may occur in clusters.</p>
   <figure><img src="figures/fig2_missing.png?v=32" alt="Three panels: (a) 95% interval for the Finnish object-verb rate, stories only vs all genres; (b) Good–Turing estimate vs actual; (c) probability of missing each pattern."></figure>
+  <p>Together, these results suggest that how we collect linguistic data matters, not just how much we collect.</p>
 
-  <h3>3. What should we collect next?</h3>
-  <p>Uncertainty about a pattern is the entropy H(G | D). For one more answer, the law of total probability gives P(order A | D) = Σ<sub>g</sub> P(g | D) E[θ | g, D], and the expected information gain is</p>
+  <h3>Study III. What should we collect next?</h3>
+  <p><b>Expected information gain.</b> Given our current beliefs about a language’s grammatical structure, some questions may provide more information than others. Can we use probability to determine which questions to ask next?</p>
+  <p>I quantify uncertainty using entropy, H(G | D) (<a href="https://doi.org/10.1002/j.1538-7305.1948.tb01338.x">Shannon, 1948</a>). By the law of total probability, the probability of observing order A is</p>
+  <p class="formula">P(A | D) = Σ<sub>g</sub> P(G = g | D) · E[θ | G = g, D].</p>
+  <p>I then calculate the expected reduction in entropy:</p>
   <p class="formula">EIG = H(G | D) − [ P(A | D) · H(G | D, A) + P(B | D) · H(G | D, B) ].</p>
-  <p>The tool’s <i>Discover more</i> tab asks about the pattern with the largest EIG.</p>
+  <p>I select the grammatical property with the greatest expected information gain and curate questions that probe it.</p>
+  <p>Across 48 languages, using the worldwide prior, selecting questions based on expected information gain achieves 86.3% grammatical recovery after just five questions, compared to 74.5% through random selection.</p>
+  <p>Interestingly, with just 10 targeted questions, we achieve approximately the same grammatical recovery as with 20 randomly selected questions (92.8% vs. 92.2%). However, this advantage diminishes as more observations are collected.</p>
+  <p><b>Targeted questioning vs. natural storytelling.</b> In English, after collecting just 200 words, targeted questioning achieves 97.1% grammatical recovery, compared to 85.7% through storytelling. However, storytelling eventually catches up, and in Finnish, even outperforms targeted questioning at certain intermediate word budgets.</p>
+  <p>Beyond grammar, storytelling allows us to collect vocabulary, observe natural language use, and preserve cultural knowledge.</p>
   <figure><img src="figures/fig3_questions.png" alt="Two panels: accuracy for information-gain vs random questions; stories vs targeted questions by words heard."></figure>
-  <ul>
-    <li>With the world-wide prior, choosing by EIG beats choosing a pattern at random by 12 points after 5 questions (95% CI ±2) and 8 points after 10 (±1). The advantage is gone by about 50 questions, and it is smaller (3 points at 10) with the better family prior.</li>
-    <li>Counted in words heard, targeted questions learn the patterns faster early on (English, 200 words: 97% vs 86% from stories); stories catch up after about 1,000–2,000 words. Stories are cheap evidence; questions fill the gaps stories leave.</li>
-  </ul>
+  <p>Rather than replacing storytelling with targeted questioning, I believe there is considerable potential to combine the two approaches: learn as much as possible through diverse natural storytelling, identify what we are still missing through probabilistic estimates of coverage and uncertainty, and ask targeted questions that maximize expected information gain.</p>
 
-  <h3>What the tool needs, and what it cannot do</h3>
+  <h3>Practical implications</h3>
+  <p>Together, these studies demonstrate the distinction between collecting more linguistic data and acquiring more linguistic knowledge.</p>
+  <p>I bring these findings together in Every Word Counts, an interactive language documentation tool that uses probability to infer grammar, track vocabulary, and guide questioning to make every recorded word count.</p>
+  <p>I believe there is considerable potential to use probability to make language documentation more systematic and efficient, ultimately contributing to the preservation of linguistic diversity and the unique human knowledge it encompasses.</p>
+
+  <h3>Limitations and future directions</h3>
+  <p>This demonstration would require further development for actual fieldwork.</p>
   <ul>
-    <li>Counting vocabulary needs text split into words, but no translation.</li>
-    <li>Meanings and word order need more: the speaker’s answers to the three-phrase questions, or phrases they mark in their own stories. The tool never guesses what untranslated text means.</li>
-    <li>Pictures can reduce the need for translation, but cannot remove ambiguity.</li>
-    <li>Languages without a standard writing system would need recordings and later transcription; the tool only accepts text.</li>
-    <li>All results come from simulated scarcity in existing corpora, mostly written text in well-documented languages. That is not the same as documenting an endangered language.</li>
-    <li>Corpus counts are not cultural importance, and this is a prototype, not a tested field tool.</li>
+    <li>While vocabulary analysis requires only text split into words, inferring grammatical structure requires speakers or researchers to identify relevant constructions.</li>
+    <li>As demonstrated in the NACLO-inspired puzzle, pictures could reduce reliance on translation but cannot eliminate ambiguity.</li>
+    <li>Languages without established writing systems would require recording and transcription capabilities.</li>
+    <li>My experiments simulate data scarcity using existing annotated corpora rather than actual endangered language documentation. Even for the endangered languages in my dataset, I have access to grammatical annotations that researchers documenting a language from scratch may not have.</li>
   </ul>
+  <p>Finally, what is statistically informative may not be what is most culturally important to preserve. I envision probability as a means of informing, rather than determining, what researchers and speakers choose to document.</p>
 </section>
 
 </main>
