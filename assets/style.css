@@ -43,7 +43,6 @@ figure img { width: 100%; height: auto; }
 code { font-size: 14px; }
 .video { max-width: 760px; aspect-ratio: 16 / 9; margin: 20px 0 8px; background: var(--bg-2); border-radius: 8px; overflow: hidden; }
 .video iframe { display: block; width: 100%; height: 100%; border: 0; }
-.video-title { margin-top: 56px; }
 
 /* controls */
 button, input, select, textarea { font: inherit; color: inherit; }
