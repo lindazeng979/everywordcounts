@@ -41,6 +41,9 @@ h3 { font: 600 20px/1.3 var(--sans); letter-spacing: -.01em; margin: 36px 0 8px;
 figure { margin: 22px 0; }
 figure img { width: 100%; height: auto; }
 code { font-size: 14px; }
+.video { max-width: 760px; aspect-ratio: 16 / 9; margin: 20px 0 8px; background: var(--bg-2); border-radius: 8px; overflow: hidden; }
+.video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.video-title { margin-top: 56px; }
 
 /* controls */
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -53,6 +56,9 @@ textarea { font: 19px/1.5 var(--display); }
 .btn:active { transform: translateY(1px); }
 .btn.quiet { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
 .btn.quiet:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+a.btn { display: inline-block; text-decoration: none; }
+.intro:has(+ .top-links) { margin-bottom: 18px; }
+.top-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 36px; }
 .link { background: none; border: 0; padding: 0; margin-left: 14px; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; cursor: pointer; font-size: 14px; display: inline; font-weight: 400; }
 .link:hover { color: var(--ink); text-decoration-color: var(--ink); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }

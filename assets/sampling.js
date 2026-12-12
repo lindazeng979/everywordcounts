@@ -3,8 +3,8 @@
 // leave-one-language-out Betas and priors, and the A/B counts in the language's Universal Dependencies treebank.
 // Two collectors run side by side on the same language: one asks about the pattern with the largest expected
 // information gain, the other about a pattern chosen at random. Each draws without replacement from the corpus.
-import { posterior, infoGain, entropy } from "./model.js?v=32";
-import { PATTERNS } from "./text.js?v=32";
+import { posterior, infoGain, entropy } from "./model.js?v=33";
+import { PATTERNS } from "./text.js?v=33";
 
 let D, EX, ORDERS, S, timer = null;
 const $ = s => document.querySelector(s);
